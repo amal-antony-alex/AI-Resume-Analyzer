@@ -1,0 +1,94 @@
+from io import BytesIO
+
+import resume_parser
+import pytest
+from pdfminer.pdfparser import PDFSyntaxError
+from resume_parser import NOT_FOUND, parse_resume, parse_resume_text
+
+
+def test_text_parser_extracts_name_email_and_skills():
+    data = parse_resume_text(
+        "Resume\nAmal Antony Alex\namal@example.com\nPython, JavaScript, SQL"
+    )
+    assert data.name == "Amal Antony Alex"
+    assert data.email == "amal@example.com"
+    assert data.skills == ["JavaScript", "Python", "SQL"]
+    assert "Python" in data.skill_evidence
+    assert "Python" in data.skill_evidence["Python"]
+    assert data.text.startswith("Resume")
+
+
+def test_name_is_not_guessed_from_section_heading_or_empty_text():
+    assert parse_resume_text("Skills\nPython").name == NOT_FOUND
+    assert parse_resume_text("Senior Software Engineer\nPython").name == NOT_FOUND
+    empty = parse_resume_text("  \n  ")
+    assert empty.name == NOT_FOUND
+    assert empty.email == NOT_FOUND
+    assert empty.skills == []
+
+
+def test_pdf_text_is_extracted_once(monkeypatch):
+    calls = []
+
+    def fake_extract(source, maxpages):
+        calls.append((source, maxpages))
+        return "Taylor Example\ntaylor@example.com\nPython"
+
+    monkeypatch.setattr(resume_parser, "extract_text", fake_extract)
+    result = parse_resume(BytesIO(b"synthetic-pdf-bytes"))
+    assert len(calls) == 1
+    assert calls[0][1] == resume_parser.MAX_PDF_PAGES
+    assert result.name == "Taylor Example"
+    assert result.skills == ["Python"]
+
+
+def _one_page_pdf(text: str) -> bytes:
+    escaped_lines = [
+        line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        for line in text.splitlines()
+    ]
+    text_ops = ["BT /F1 12 Tf 72 720 Td"]
+    for index, line in enumerate(escaped_lines):
+        if index:
+            text_ops.append("0 -16 Td")
+        text_ops.append(f"({line}) Tj")
+    text_ops.append("ET")
+    stream = (" ".join(text_ops) + "\n").encode("latin-1")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length " + str(len(stream)).encode("ascii") + b" >>\nstream\n" + stream + b"endstream",
+    ]
+    output = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(output))
+        output.extend(f"{number} 0 obj\n".encode("ascii") + body + b"\nendobj\n")
+    xref_offset = len(output)
+    output.extend(b"xref\n0 6\n0000000000 65535 f \n")
+    for offset in offsets[1:]:
+        output.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+    output.extend(
+        f"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n".encode("ascii")
+    )
+    return bytes(output)
+
+
+def test_real_synthetic_pdf_is_extracted_and_parsed():
+    data = parse_resume(BytesIO(_one_page_pdf("Taylor Example\ntaylor@example.com\nPython JavaScript")))
+    assert data.name == "Taylor Example"
+    assert data.email == "taylor@example.com"
+    assert data.skills == ["JavaScript", "Python"]
+
+
+def test_textless_pdf_returns_empty_text_for_unsupported_scanned_pdf_message():
+    data = parse_resume(BytesIO(_one_page_pdf("")))
+    assert data.text == ""
+    assert data.skills == []
+
+
+def test_malformed_pdf_raises_a_pdf_parser_error():
+    with pytest.raises(PDFSyntaxError):
+        parse_resume(BytesIO(b"not a PDF"))

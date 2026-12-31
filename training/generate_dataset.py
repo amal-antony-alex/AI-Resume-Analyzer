@@ -1,4 +1,6 @@
 import random
+from pathlib import Path
+
 import pandas as pd
 
 job_roles = {
@@ -42,10 +44,10 @@ experience_templates = {
     ]
 }
 
-def generate_resume(role, level):
-    skills = random.sample(job_roles[role], k=5)
+def generate_resume(role: str, level: str, rng: random.Random) -> str:
+    skills = rng.sample(job_roles[role], k=5)
     skill_text = ", ".join(skills)
-    template = random.choice(experience_templates[level])
+    template = rng.choice(experience_templates[level])
     
     resume_text = f"""
     {template.format(role.lower())}.
@@ -55,18 +57,23 @@ def generate_resume(role, level):
     """
     return resume_text.strip()
 
-data = []
+def generate_dataset(seed: int = 42) -> pd.DataFrame:
+    rng = random.Random(seed)
+    data = []
 
-for role in job_roles.keys():
-    for level in experience_templates.keys():
-        for _ in range(17):   # 5 roles × 3 levels × 17 ≈ 255 resumes
-            data.append({
-                "resume_text": generate_resume(role, level),
-                "job_role": role,
-                "experience_level": level
-            })
+    for role in job_roles:
+        for level in experience_templates:
+            for _ in range(17):
+                data.append({
+                    "resume_text": generate_resume(role, level, rng),
+                    "job_role": role,
+                    "experience_level": level,
+                })
+    return pd.DataFrame(data)
 
-df = pd.DataFrame(data)
-df.to_csv("data/resume_dataset.csv", index=False)
 
-print("✅ Dataset generated successfully with", len(df), "records")
+if __name__ == "__main__":
+    output = Path(__file__).resolve().parents[1] / "data" / "resume_dataset.csv"
+    dataset = generate_dataset()
+    dataset.to_csv(output, index=False)
+    print(f"Generated {len(dataset)} synthetic records at {output}")

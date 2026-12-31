@@ -1,8 +1,9 @@
-streamlit
-pandas
-numpy
-scikit-learn
-nltk
-joblib
-plotly
-pdfminer.six
+streamlit==1.41.1
+pandas==2.2.3
+numpy==2.2.1
+scikit-learn==1.6.1
+scipy==1.15.2
+joblib==1.4.2
+plotly==6.0.0
+pdfminer.six==20240706
+pytest==8.3.4

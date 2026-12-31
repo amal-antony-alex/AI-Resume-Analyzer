@@ -1,0 +1,57 @@
+from skills import extract_job_requirements, extract_skills, skill_gap_analysis
+
+
+def test_skill_extraction_handles_aliases_and_word_boundaries():
+    assert extract_skills("JavaScript, JS, Java, SQL and SQLAlchemy") == [
+        "Java", "JavaScript", "SQL"
+    ]
+
+
+def test_skill_gap_compares_resume_against_job_requirements():
+    result = skill_gap_analysis(
+        ["Python", "JS"],
+        "Required: Python and JavaScript. Nice to have: AWS.",
+    )
+    assert result["required_skills"] == ["JavaScript", "Python"]
+    assert result["matched_required"] == ["JavaScript", "Python"]
+    assert result["missing_required"] == []
+    assert result["preferred_skills"] == ["AWS"]
+    assert result["missing_preferred"] == ["AWS"]
+    assert result["required_coverage"] == 100.0
+    assert result["preferred_coverage"] == 0.0
+
+
+def test_missing_required_skill_uses_job_description_denominator():
+    result = skill_gap_analysis(["Python"], "Python, SQL, and React are required.")
+    assert result["matched_required"] == ["Python"]
+    assert result["missing_required"] == ["React", "SQL"]
+    assert result["required_coverage"] == 33.33
+
+
+def test_empty_job_description_has_no_coverage_score():
+    result = skill_gap_analysis(["Python"], "")
+    assert result["required_skills"] == []
+    assert result["preferred_skills"] == []
+    assert result["required_coverage"] is None
+
+
+def test_preferred_skill_classification_and_required_precedence():
+    requirements = extract_job_requirements(
+        "Python is required. Python is a plus. Preferred: AWS."
+    )
+    assert requirements.required == ["Python"]
+    assert requirements.preferred == ["AWS"]
+
+
+def test_preferred_section_applies_to_following_lines():
+    requirements = extract_job_requirements(
+        "Required skills:\nPython\nNice to have:\nAWS\nKubernetes"
+    )
+    assert requirements.required == ["Python"]
+    assert requirements.preferred == ["AWS", "Kubernetes"]
+
+
+def test_required_and_preferred_mentions_in_one_sentence_are_separated():
+    requirements = extract_job_requirements("Python is required and AWS is preferred.")
+    assert requirements.required == ["Python"]
+    assert requirements.preferred == ["AWS"]
