@@ -1,6 +1,6 @@
 # ================== IMPORTS ==================
 import streamlit as st
-import os, io, random
+import io, random
 import nltk
 import joblib
 import pandas as pd
@@ -87,21 +87,22 @@ def run():
         pdf_file = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
 
         if pdf_file:
-            # Save resume
-            upload_dir = "Uploaded_Resumes"
-            os.makedirs(upload_dir, exist_ok=True)
-            save_path = os.path.join(upload_dir, pdf_file.name)
-
-            with open(save_path, "wb") as f:
-                f.write(pdf_file.getbuffer())
-
-            # Parse resume
-            resume_data = parse_resume(save_path)
-            if not resume_data:
-                st.error("Resume parsing failed")
+            # Keep uploaded resume contents in memory instead of writing personal data to disk.
+            resume_bytes = pdf_file.getvalue()
+            if len(resume_bytes) > 10 * 1024 * 1024:
+                st.error("Resume PDF must be 10 MB or smaller.")
                 return
 
-            resume_text = pdf_reader(save_path)
+            try:
+                resume_text = pdf_reader(io.BytesIO(resume_bytes))
+                resume_data = parse_resume(io.BytesIO(resume_bytes))
+            except Exception:
+                st.error("Resume parsing failed. Please upload a readable PDF.")
+                return
+
+            if not resume_text.strip():
+                st.error("No readable text was found in this PDF.")
+                return
 
             # ML Predictions
             role, role_conf, exp, exp_conf = predict_with_ml(resume_text)
