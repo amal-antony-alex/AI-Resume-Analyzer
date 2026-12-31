@@ -60,6 +60,8 @@ The serialized model files are trusted project artifacts loaded with joblib. Do 
 
 The app processes the uploaded PDF in memory and does not intentionally write the PDF, extracted resume text, or analysis result to local disk. Analysis results remain in the Streamlit session and can be downloaded explicitly. This prototype has no app-managed persistent storage or delete workflow. Transient session retention and any infrastructure logs are governed by the hosting provider. Before adding persistent storage, implement a documented retention period and deletion action. Do not upload a resume unless you are comfortable with the host's policies.
 
+Previously committed sample resumes were removed from the rewritten `main` history. Existing clones, forks, and cached copies can still retain the old commits and should treat those copies as private. Local sample PDFs in `Uploaded_Resumes/` are ignored by Git and are not included in this repository.
+
 ## Development
 
 The `.devcontainer` uses the same pinned requirements and keeps Streamlit's standard CORS and XSRF protections enabled. Automated checks run through GitHub Actions on Python 3.11 and 3.13.
