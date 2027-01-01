@@ -508,5 +508,23 @@
       "AWS",
       "Figma"
     ]
+  },
+  {
+    "case_id": "synthetic-035",
+    "resume_text": "Built applications with Python, Java, AWS, and TypeScript.",
+    "job_description": "Python, Java, and AWS are helpful but not required. TypeScript would be useful.",
+    "gold_resume_skills": [
+      "Python",
+      "Java",
+      "AWS",
+      "TypeScript"
+    ],
+    "gold_required_jd_skills": [],
+    "gold_preferred_jd_skills": [
+      "Python",
+      "Java",
+      "AWS",
+      "TypeScript"
+    ]
   }
 ]

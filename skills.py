@@ -216,7 +216,7 @@ def extract_skill_evidence(text: str) -> dict[str, str]:
 _PREFERRED_CONTEXT = re.compile(
     r"\b(preferred|preferable|nice(?:\s*-\s*|\s+)to(?:\s*-\s*|\s+)have|"
     r"bonus|a plus|desired|desirable|advantageous|advantage|helpful|beneficial|"
-    r"would\s+help|optional)\b",
+    r"useful|would\s+help|optional)\b",
     re.IGNORECASE,
 )
 _REQUIRED_CONTEXT = re.compile(
@@ -265,13 +265,15 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
             line_has_required = bool(_REQUIRED_CONTEXT.search(line))
             line_not_required = bool(_NOT_REQUIRED_CONTEXT.search(line))
             if index + 1 < len(clauses) and not line_has_required:
-                following = clauses[index + 1]
-                if _PREFERRED_CONTEXT.search(following):
-                    line_has_preferred = True
-                if _NOT_REQUIRED_CONTEXT.search(following):
-                    line_not_required = True
-                elif _REQUIRED_CONTEXT.search(following):
-                    line_has_required = True
+                for following in clauses[index + 1 :]:
+                    following_preferred = bool(_PREFERRED_CONTEXT.search(following))
+                    following_not_required = bool(_NOT_REQUIRED_CONTEXT.search(following))
+                    following_required = bool(_REQUIRED_CONTEXT.search(following))
+                    if following_preferred or following_not_required or following_required:
+                        line_has_preferred |= following_preferred
+                        line_not_required |= following_not_required
+                        line_has_required |= following_required
+                        break
 
             if line_not_required and line_has_preferred:
                 section_is_preferred = True

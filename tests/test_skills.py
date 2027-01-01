@@ -198,6 +198,7 @@ def test_desirable_marks_a_skill_as_preferred():
         "Java experience is beneficial.",
         "AWS proficiency would be an advantage.",
         "Figma would help in this role.",
+        "TypeScript would be useful.",
     ],
 )
 def test_helpful_and_beneficial_wording_marks_skills_as_preferred(job_description):
@@ -219,6 +220,20 @@ def test_negated_required_skill_can_still_be_classified_as_preferred():
     requirements = extract_job_requirements("Python is helpful but not required.")
     assert requirements.required == []
     assert requirements.preferred == ["Python"]
+
+
+def test_trailing_preference_cue_applies_to_a_comma_and_conjunction_skill_list():
+    requirements = extract_job_requirements(
+        "Python, Java, and AWS are helpful but not required."
+    )
+    assert requirements.required == []
+    assert requirements.preferred == ["AWS", "Java", "Python"]
+
+
+def test_trailing_required_cue_applies_to_a_comma_and_conjunction_skill_list():
+    requirements = extract_job_requirements("Python, Java, and AWS are required.")
+    assert requirements.required == ["AWS", "Java", "Python"]
+    assert requirements.preferred == []
 
 
 def test_common_negated_requirement_phrases_are_excluded():
