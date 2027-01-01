@@ -215,7 +215,8 @@ def extract_skill_evidence(text: str) -> dict[str, str]:
 
 _PREFERRED_CONTEXT = re.compile(
     r"\b(preferred|preferable|nice(?:\s*-\s*|\s+)to(?:\s*-\s*|\s+)have|"
-    r"bonus|a plus|desired|desirable|advantageous|optional)\b",
+    r"bonus|a plus|desired|desirable|advantageous|advantage|helpful|beneficial|"
+    r"would\s+help|optional)\b",
     re.IGNORECASE,
 )
 _REQUIRED_CONTEXT = re.compile(
@@ -263,19 +264,21 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
             line_has_preferred = bool(_PREFERRED_CONTEXT.search(line))
             line_has_required = bool(_REQUIRED_CONTEXT.search(line))
             line_not_required = bool(_NOT_REQUIRED_CONTEXT.search(line))
-            if index + 1 < len(clauses) and not (
-                line_has_preferred or line_has_required or line_not_required
-            ):
+            if index + 1 < len(clauses) and not line_has_required:
                 following = clauses[index + 1]
                 if _PREFERRED_CONTEXT.search(following):
                     line_has_preferred = True
-                elif _NOT_REQUIRED_CONTEXT.search(following):
+                if _NOT_REQUIRED_CONTEXT.search(following):
                     line_not_required = True
+                elif _REQUIRED_CONTEXT.search(following):
+                    line_has_required = True
 
-            if line_has_preferred and not line_has_required:
+            if line_not_required and line_has_preferred:
                 section_is_preferred = True
-            elif line_has_required and not line_has_preferred:
+            elif line_has_required:
                 section_is_preferred = False
+            elif line_has_preferred:
+                section_is_preferred = True
 
             alternative_groups = _find_or_groups(line)
             alternative_members = {skill for group in alternative_groups for skill in group}
@@ -286,7 +289,7 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
                     if line_has_preferred:
                         preferred.add(canonical)
                     continue
-                if line_has_required and not line_has_preferred:
+                if line_has_required:
                     required.add(canonical)
                 elif line_has_preferred or section_is_preferred:
                     preferred.add(canonical)
@@ -297,7 +300,7 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
                 if line_has_preferred:
                     preferred_alternatives.update(tuple(group) for group in alternative_groups)
                 continue
-            if line_has_required and not line_has_preferred:
+            if line_has_required:
                 required_alternatives.update(tuple(group) for group in alternative_groups)
             elif line_has_preferred or section_is_preferred:
                 preferred_alternatives.update(tuple(group) for group in alternative_groups)

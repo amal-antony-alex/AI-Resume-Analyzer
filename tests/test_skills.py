@@ -191,6 +191,36 @@ def test_desirable_marks_a_skill_as_preferred():
     assert requirements.preferred == ["FastAPI"]
 
 
+@pytest.mark.parametrize(
+    "job_description",
+    [
+        "Knowledge of Python would be helpful.",
+        "Java experience is beneficial.",
+        "AWS proficiency would be an advantage.",
+        "Figma would help in this role.",
+    ],
+)
+def test_helpful_and_beneficial_wording_marks_skills_as_preferred(job_description):
+    requirements = extract_job_requirements(job_description)
+    assert requirements.required == []
+    assert requirements.preferred
+    assert len(requirements.preferred) == 1
+
+
+def test_explicit_required_cue_wins_over_soft_preference_cue():
+    requirements = extract_job_requirements(
+        "Python is helpful but required. Java is beneficial and essential."
+    )
+    assert requirements.required == ["Java", "Python"]
+    assert requirements.preferred == []
+
+
+def test_negated_required_skill_can_still_be_classified_as_preferred():
+    requirements = extract_job_requirements("Python is helpful but not required.")
+    assert requirements.required == []
+    assert requirements.preferred == ["Python"]
+
+
 def test_common_negated_requirement_phrases_are_excluded():
     requirements = extract_job_requirements(
         "Python isn't required. Java is not a must. No need for AWS."

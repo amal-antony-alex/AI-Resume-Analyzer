@@ -487,5 +487,26 @@
       "Kotlin"
     ],
     "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-034",
+    "resume_text": "Used Python, Java, AWS, Figma, and Kotlin in project work.",
+    "job_description": "Knowledge of Python would be helpful. Java experience is beneficial. AWS proficiency would be an advantage. Figma would help in this role. Kotlin is helpful but required.",
+    "gold_resume_skills": [
+      "Python",
+      "Java",
+      "AWS",
+      "Figma",
+      "Kotlin"
+    ],
+    "gold_required_jd_skills": [
+      "Kotlin"
+    ],
+    "gold_preferred_jd_skills": [
+      "Python",
+      "Java",
+      "AWS",
+      "Figma"
+    ]
   }
 ]
