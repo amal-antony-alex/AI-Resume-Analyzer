@@ -470,5 +470,22 @@
     "gold_preferred_jd_skills": [
       "Google Cloud"
     ]
+  },
+  {
+    "case_id": "synthetic-033",
+    "resume_text": "Used Python, Java, AWS, Azure, C++, and Kotlin in projects.",
+    "job_description": "No Python experience required. No prior experience with Java needed. Neither AWS nor Azure is required. C++ is not a prerequisite. Kotlin is required.",
+    "gold_resume_skills": [
+      "Python",
+      "Java",
+      "AWS",
+      "Azure",
+      "C++",
+      "Kotlin"
+    ],
+    "gold_required_jd_skills": [
+      "Kotlin"
+    ],
+    "gold_preferred_jd_skills": []
   }
 ]

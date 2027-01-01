@@ -6,13 +6,13 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 - PDF extraction has a 10 MB input limit, a 20-page limit, and a 10-second worker timeout. The parser security review documents that these controls do not provide an operating-system sandbox or memory quota.
 - Resume name parsing supports Unicode letters and normalizes decomposed text to NFC. Synthetic parser tests cover accented names.
-- Skill extraction has 32 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It also handles explicit skill groups joined by “or,” including comma-separated options with a final “or,” as one coverage requirement. A regression case prevents `.py` source-file extensions from being counted as the Python alias.
+- Skill extraction has 33 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It handles explicit skill groups joined by “or,” including comma-separated options with a final “or,” as one coverage requirement. Regressions cover `.py` filename false positives, aliases, and negated experience/prerequisite wording.
 - The required/preferred parser has regression tests for negation phrases including “no need to know” and “not a strict requirement.” Slash-separated and nested alternatives remain outside the supported syntax.
 - The experience classifier is hidden from candidates. On 91 synthetic unseen-template examples, its accuracy was 5.49%, below the 28.57% majority-class baseline. Per-class precision/recall/F1 was Experienced 0/0/0 (31 examples), Fresher 0.3125/0.1923/0.2381 (26), and Intermediate 0/0/0 (34). The role prediction remains opt-in and experimental. It scored 1.0 precision, recall, and F1 for each of five classes on 51 synthetic role-blind examples, which reflects the generated dataset’s disjoint skill vocabularies. Reproduce these synthetic-only results with `python -m training.evaluate_synthetic_classifier_stress`.
 - The source code has an MIT license. README notes that media, model artifacts, and project documents may have separate rights.
 - Streamlit hosting and privacy terms are reviewed in [the Community Cloud review](streamlit-community-cloud-review.md). Upload, session, log, and backup retention details for this app remain unverified.
 - The repository has a copy-ready [notice for existing clones](history-rewrite-notice.md) after the resume-history rewrite.
-- Published commit `31040d9` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53141397856) on Python 3.11 and 3.13. Newer local classifier-report and exhaustive alias-check changes still need their own remote run.
+- Published commit `31040d9` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53141397856) on Python 3.11 and 3.13. Newer local classifier-report, exhaustive alias-check, and negated-requirement changes still need their own remote run.
 
 ## Next work in order
 
@@ -27,4 +27,4 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 ## Current verification
 
-The current local checks pass with 198 tests, Ruff, compilation, `pip check`, and `git diff --check`. The latest local classifier-report and exhaustive alias-check additions still need GitHub Actions validation. Synthetic checks do not replace real-data validation.
+The current local checks pass with 200 tests, Ruff, compilation, `pip check`, and `git diff --check`. The latest local classifier-report, exhaustive alias-check, and negated-requirement additions still need GitHub Actions validation. Synthetic checks do not replace real-data validation.

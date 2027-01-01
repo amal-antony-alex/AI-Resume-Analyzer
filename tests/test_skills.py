@@ -207,6 +207,23 @@ def test_no_need_and_not_strict_requirement_phrases_are_excluded():
     assert requirements.preferred == []
 
 
+def test_negated_experience_and_prerequisite_wording_is_not_required():
+    requirements = extract_job_requirements(
+        "No Python experience required. No prior experience with Java needed. "
+        "Neither AWS nor Azure is required. C++ is not a prerequisite."
+    )
+    assert requirements.required == []
+    assert requirements.preferred == []
+
+
+def test_negative_experience_clause_does_not_hide_a_positive_requirement():
+    requirements = extract_job_requirements(
+        "No Python experience required, but Java is required."
+    )
+    assert requirements.required == ["Java"]
+    assert requirements.preferred == []
+
+
 def test_hyphenated_nice_to_have_marks_preferred_skills():
     requirements = extract_job_requirements("FastAPI is nice-to-have.")
     assert requirements.required == []

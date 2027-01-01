@@ -224,11 +224,14 @@ _REQUIRED_CONTEXT = re.compile(
 )
 _NOT_REQUIRED_CONTEXT = re.compile(
     r"\b(?:not\s+(?:a\s+)?(?:(?:strict|hard|formal)\s+)?"
-    r"(?:required|requirement|mandatory|needed|necessary|must)|"
+    r"(?:required|requirement|mandatory|needed|necessary|prerequisite|must)|"
     r"(?:isn't|aren't|wasn't|weren't)\s+(?:a\s+)?"
-    r"(?:required|requirement|mandatory|needed|necessary|must)|"
+    r"(?:required|requirement|mandatory|needed|necessary|prerequisite|must)|"
     r"(?:doesn't|don't|does\s+not|do\s+not)\s+require|"
     r"no\s+(?:requirement|need)\s+(?:for|to\s+(?:know|use|have))|"
+    r"no\b[^.!?;\n]*\b(?:required|needed|necessary|prerequisite)|"
+    r"neither\b[^.!?;\n]*\bnor\b[^.!?;\n]*"
+    r"\b(?:required|mandatory|needed|necessary|prerequisite|must)|"
     r"unnecessary)\b",
     re.IGNORECASE,
 )
