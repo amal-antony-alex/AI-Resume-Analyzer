@@ -125,7 +125,8 @@ def extract_skill_evidence(text: str) -> dict[str, str]:
 
 
 _PREFERRED_CONTEXT = re.compile(
-    r"\b(preferred|preferable|nice to have|bonus|a plus|desired|desirable|advantageous|optional)\b",
+    r"\b(preferred|preferable|nice(?:\s*-\s*|\s+)to(?:\s*-\s*|\s+)have|"
+    r"bonus|a plus|desired|desirable|advantageous|optional)\b",
     re.IGNORECASE,
 )
 _REQUIRED_CONTEXT = re.compile(
@@ -133,8 +134,11 @@ _REQUIRED_CONTEXT = re.compile(
     re.IGNORECASE,
 )
 _NOT_REQUIRED_CONTEXT = re.compile(
-    r"\b(?:not\s+(?:a\s+)?(?:required|requirement|mandatory|needed)|"
-    r"no\s+(?:requirement|need)\s+for)\b",
+    r"\b(?:not\s+(?:a\s+)?(?:required|requirement|mandatory|needed|necessary|must)|"
+    r"(?:isn't|aren't|wasn't|weren't)\s+(?:a\s+)?"
+    r"(?:required|requirement|mandatory|needed|necessary|must)|"
+    r"(?:doesn't|don't|does\s+not|do\s+not)\s+require|"
+    r"no\s+(?:requirement|need)\s+for|unnecessary)\b",
     re.IGNORECASE,
 )
 

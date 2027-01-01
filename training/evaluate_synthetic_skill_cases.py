@@ -24,6 +24,8 @@ def evaluate_synthetic_cases(cases_path: Path = DEFAULT_CASES_PATH) -> dict[str,
     cases = json.loads(cases_path.read_text(encoding="utf-8"))
     if not isinstance(cases, list) or not cases:
         raise ValueError("Synthetic skill cases must be a non-empty JSON list")
+    if not all(isinstance(case, dict) for case in cases):
+        raise ValueError("Every synthetic skill case must be a JSON object")
     case_ids = [str(case.get("case_id", "")).strip() for case in cases]
     if any(not case_id for case_id in case_ids) or len(case_ids) != len(set(case_ids)):
         raise ValueError("Every synthetic case needs a unique case_id")
@@ -37,6 +39,14 @@ def evaluate_synthetic_cases(cases_path: Path = DEFAULT_CASES_PATH) -> dict[str,
     for case in cases:
         if not isinstance(case, dict) or not {"resume_text", "job_description", *LABEL_FIELDS} <= set(case):
             raise ValueError("Every synthetic case must include resume, job description, and gold labels")
+        if not isinstance(case["resume_text"], str) or not isinstance(case["job_description"], str):
+            raise ValueError("Synthetic resume text and job descriptions must be strings")
+        if any(
+            not isinstance(case[field], list)
+            or not all(isinstance(label, str) for label in case[field])
+            for field in LABEL_FIELDS
+        ):
+            raise ValueError("Synthetic gold skill labels must be lists of strings")
         gold_resume.append(canonicalize_skills(case["gold_resume_skills"]))
         predicted_resume.append(extract_skills(case["resume_text"]))
         requirements = extract_job_requirements(case["job_description"])

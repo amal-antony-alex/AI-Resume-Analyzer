@@ -94,5 +94,29 @@
     "gold_resume_skills": ["AWS", "Azure", "Google Cloud"],
     "gold_required_jd_skills": ["Google Cloud"],
     "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-013",
+    "resume_text": "Python and Java experience.",
+    "job_description": "Python isn't required. Java is not a must. No need for AWS.",
+    "gold_resume_skills": ["Python", "Java"],
+    "gold_required_jd_skills": [],
+    "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-014",
+    "resume_text": "FastAPI services and Docker containers.",
+    "job_description": "FastAPI is nice-to-have. Docker is a plus.",
+    "gold_resume_skills": ["FastAPI", "Docker"],
+    "gold_required_jd_skills": [],
+    "gold_preferred_jd_skills": ["FastAPI", "Docker"]
+  },
+  {
+    "case_id": "synthetic-015",
+    "resume_text": "SQL and AWS deployment experience.",
+    "job_description": "SQL is unnecessary. AWS doesn't require prior experience.",
+    "gold_resume_skills": ["SQL", "AWS"],
+    "gold_required_jd_skills": [],
+    "gold_preferred_jd_skills": []
   }
 ]

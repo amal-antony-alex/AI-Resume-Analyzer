@@ -91,3 +91,17 @@ def test_desirable_marks_a_skill_as_preferred():
     requirements = extract_job_requirements("FastAPI is desirable.")
     assert requirements.required == []
     assert requirements.preferred == ["FastAPI"]
+
+
+def test_common_negated_requirement_phrases_are_excluded():
+    requirements = extract_job_requirements(
+        "Python isn't required. Java is not a must. No need for AWS."
+    )
+    assert requirements.required == []
+    assert requirements.preferred == []
+
+
+def test_hyphenated_nice_to_have_marks_preferred_skills():
+    requirements = extract_job_requirements("FastAPI is nice-to-have.")
+    assert requirements.required == []
+    assert requirements.preferred == ["FastAPI"]
