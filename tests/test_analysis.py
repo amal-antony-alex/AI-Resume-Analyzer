@@ -2,7 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from resume_analysis import ModelArtifacts, ModelLoadError, load_models, predict_resume, text_overlap_score
+from resume_analysis import (
+    ModelArtifacts,
+    ModelLoadError,
+    build_skill_analysis_export,
+    load_models,
+    predict_resume,
+    text_overlap_score,
+)
 
 
 def test_overlap_returns_zero_for_empty_or_nonword_content():
@@ -47,3 +54,23 @@ def test_model_predictions_decline_text_outside_their_vocabulary():
     prediction = predict_resume("unrelated words", artifacts)
     assert prediction["role"] == "Insufficient vocabulary overlap"
     assert prediction["experience"] == "Insufficient vocabulary overlap"
+
+
+def test_skill_analysis_export_excludes_experimental_classifier_predictions():
+    skill_result = {
+        "matched_required": ["Python"],
+        "missing_required": ["SQL"],
+        "matched_preferred": [],
+        "missing_preferred": ["AWS"],
+        "required_coverage": 50.0,
+        "preferred_coverage": 0.0,
+    }
+
+    result = build_skill_analysis_export(
+        ["Python"], text_overlap=42.0, skill_result=skill_result
+    )
+
+    assert result["resume_skills"] == ["Python"]
+    assert result["text_overlap_indicator"] == 42.0
+    assert "predicted_role" not in result
+    assert "predicted_experience" not in result

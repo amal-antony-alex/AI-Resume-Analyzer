@@ -17,8 +17,8 @@ An educational Streamlit prototype that extracts text from a resume PDF, compare
 - Alias-aware resume skill extraction
 - Required and preferred job-description skill comparison
 - TF-IDF text-overlap indicator with an explanation
-- Collapsed experimental job-role and experience category predictions
-- Explicit CSV download for the current analysis
+- Opt-in experimental job-role and experience category predictions
+- CSV export for detected skills and job-description comparison, excluding classifier predictions
 
 ## Setup
 
@@ -59,6 +59,8 @@ python -m training.evaluate_synthetic_skill_cases
 `training/train_models.py` uses stratified random holdout evaluation and writes `models/evaluation.json`, including per-class precision, recall, F1, support, confusion matrices, and majority-class baseline accuracy. Because there are no real-resume sources or person identifiers in the synthetic dataset, these metrics are not a benchmark of real-world performance and cannot establish generalization.
 
 The current synthetic holdout yielded 100% accuracy for both labels, compared with majority-class baselines of 19.6% for job role and 33.3% for experience. This is consistent with the generated templates carrying strong label clues. It is not evidence that the classifiers can correctly classify real resumes.
+
+The role and experience classifiers run only when the user opts in through the checkbox. Their predictions do not select learning resources and are excluded from the CSV export because their performance has not been evaluated on representative real resumes.
 
 The serialized model files are trusted project artifacts loaded with joblib. Do not load model files from untrusted sources.
 

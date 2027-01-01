@@ -9,8 +9,14 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from Courses import android_course, ds_course, ios_course, uiux_course, web_course
-from resume_analysis import ModelArtifacts, ModelLoadError, load_models, predict_resume, text_overlap_score
+from resume_analysis import (
+    ModelArtifacts,
+    ModelLoadError,
+    build_skill_analysis_export,
+    load_models,
+    predict_resume,
+    text_overlap_score,
+)
 from resume_parser import MAX_PDF_PAGES, ResumeData, parse_resume
 from skills import skill_gap_analysis
 
@@ -160,29 +166,24 @@ def run() -> None:
     st.write("**Email:**", resume.email)
     st.write("**Skills detected:**", resume.skills or "None detected from the current vocabulary")
 
-    try:
-        prediction = predict_resume(resume.text, get_models())
-    except ModelLoadError as exc:
-        st.error(str(exc))
-        return
-    except Exception:
-        st.error("The experimental classifiers could not analyze this resume.")
-        return
-
-    with st.expander("Experimental model predictions", expanded=False):
+    if st.checkbox("Show experimental model predictions", value=False):
         st.warning(
             "These classifiers were trained on synthetic template data. Their labels are "
-            "experimental and should not guide hiring or career decisions."
+            "experimental and should not guide hiring or career decisions. They are excluded "
+            "from the CSV export."
         )
-        role_col, experience_col = st.columns(2)
-        role_col.metric("Predicted job-role category", str(prediction["role"]))
-        experience_col.metric("Predicted experience category", str(prediction["experience"]))
+        try:
+            prediction = predict_resume(resume.text, get_models())
+        except ModelLoadError as exc:
+            st.error(str(exc))
+        except Exception:
+            st.error("The experimental classifiers could not analyze this resume.")
+        else:
+            role_col, experience_col = st.columns(2)
+            role_col.metric("Predicted job-role category", str(prediction["role"]))
+            experience_col.metric("Predicted experience category", str(prediction["experience"]))
 
-    analysis_result: dict[str, object] = {
-        "predicted_role": prediction["role"],
-        "predicted_experience": prediction["experience"],
-        "resume_skills": resume.skills,
-    }
+    analysis_result = build_skill_analysis_export(resume.skills)
     if job_description.strip():
         st.subheader("Job-description comparison")
         overlap = text_overlap_score(resume.text, job_description)
@@ -192,36 +193,18 @@ def run() -> None:
             "Different phrasing can change the result."
         )
         skill_result = render_skill_analysis(resume, job_description)
-        analysis_result.update(
-            text_overlap_indicator=overlap,
-            required_skills_found=skill_result["matched_required"],
-            required_skills_not_found=skill_result["missing_required"],
-            preferred_skills_found=skill_result["matched_preferred"],
-            preferred_skills_not_found=skill_result["missing_preferred"],
-            required_skill_coverage=skill_result["required_coverage"],
-            preferred_skill_coverage=skill_result["preferred_coverage"],
+        analysis_result = build_skill_analysis_export(
+            resume.skills,
+            text_overlap=overlap,
+            skill_result=skill_result,
         )
 
     csv_bytes = pd.DataFrame([analysis_result]).to_csv(index=False).encode("utf-8")
     st.download_button(
-        "Download this analysis as CSV",
+        "Download skill analysis as CSV",
         data=csv_bytes,
         file_name="resume_analysis.csv",
         mime="text/csv",
     )
-
-    recommendations = {
-        "Data Science": ds_course,
-        "Web Development": web_course,
-        "Android Development": android_course,
-        "IOS Development": ios_course,
-        "UI-UX": uiux_course,
-    }
-    courses = recommendations.get(str(prediction["role"]), [])
-    if courses:
-        st.subheader("Learning resources")
-        for title, url in courses:
-            st.markdown(f"- [{title}]({url})")
-
 
 run()

@@ -76,3 +76,24 @@ def text_overlap_score(resume_text: str, job_description: str) -> float:
             return 0.0
         raise
     return round(float(cosine_similarity(vectors[0:1], vectors[1:2])[0][0] * 100), 2)
+
+
+def build_skill_analysis_export(
+    resume_skills: list[str],
+    *,
+    text_overlap: float | None = None,
+    skill_result: dict[str, object] | None = None,
+) -> dict[str, object]:
+    """Build the CSV payload without including experimental classifier outputs."""
+    result: dict[str, object] = {"resume_skills": resume_skills}
+    if text_overlap is not None and skill_result is not None:
+        result.update(
+            text_overlap_indicator=text_overlap,
+            required_skills_found=skill_result["matched_required"],
+            required_skills_not_found=skill_result["missing_required"],
+            preferred_skills_found=skill_result["matched_preferred"],
+            preferred_skills_not_found=skill_result["missing_preferred"],
+            required_skill_coverage=skill_result["required_coverage"],
+            preferred_skill_coverage=skill_result["preferred_coverage"],
+        )
+    return result
