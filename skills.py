@@ -100,6 +100,18 @@ def _find_skill_matches(text: str) -> list[tuple[str, re.Match[str]]]:
     return sorted(accepted, key=lambda item: item[1].start())
 
 
+def _split_requirement_clauses(sentence: str) -> list[str]:
+    """Split contrasting skill clauses while retaining trailing preference cues."""
+    parts = re.split(r"\b(and|but|while|whereas)\b", sentence, flags=re.IGNORECASE)
+    clauses = [parts[0]]
+    for connector, following in zip(parts[1::2], parts[2::2]):
+        if connector.casefold() == "but" and not _find_skill_matches(following):
+            clauses[-1] = f"{clauses[-1]} but {following}"
+        else:
+            clauses.append(following)
+    return clauses
+
+
 def extract_skills(text: str) -> list[str]:
     """Extract known skills using word-aware aliases."""
     found = {canonical for canonical, _ in _find_skill_matches(text)}
@@ -156,7 +168,7 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
     section_is_preferred = False
     sentences = re.split(r"(?<=[.!?])\s+|[;,]|\n+", text, flags=re.IGNORECASE)
     for sentence in sentences:
-        clauses = re.split(r"\band\b", sentence, flags=re.IGNORECASE)
+        clauses = _split_requirement_clauses(sentence)
         for index, line in enumerate(clauses):
             line_has_preferred = bool(_PREFERRED_CONTEXT.search(line))
             line_has_required = bool(_REQUIRED_CONTEXT.search(line))

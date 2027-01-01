@@ -118,5 +118,61 @@
     "gold_resume_skills": ["SQL", "AWS"],
     "gold_required_jd_skills": [],
     "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-016",
+    "resume_text": "Python and JavaScript, plus Java experience.",
+    "job_description": "Python is required but AWS is preferred.",
+    "gold_resume_skills": ["Python", "JavaScript", "Java"],
+    "gold_required_jd_skills": ["Python"],
+    "gold_preferred_jd_skills": ["AWS"]
+  },
+  {
+    "case_id": "synthetic-017",
+    "resume_text": "Reactivate the service. Used SQLAlchemy and JavaScript.",
+    "job_description": "React is required, while JavaScript is preferred. SQLAlchemy is mentioned as a tool.",
+    "gold_resume_skills": ["JavaScript"],
+    "gold_required_jd_skills": ["React"],
+    "gold_preferred_jd_skills": ["JavaScript"]
+  },
+  {
+    "case_id": "synthetic-018",
+    "resume_text": "GCP, K8s, TS, and Sklearn prototypes.",
+    "job_description": "GCP and Kubernetes are required; TensorFlow is optional.",
+    "gold_resume_skills": ["Google Cloud", "Kubernetes", "TypeScript", "Scikit-learn"],
+    "gold_required_jd_skills": ["Google Cloud", "Kubernetes"],
+    "gold_preferred_jd_skills": ["TensorFlow"]
+  },
+  {
+    "case_id": "synthetic-019",
+    "resume_text": "Python, Java, AWS, Azure, and Docker projects.",
+    "job_description": "Python isn't mandatory. Java is not required. AWS isn't needed. Azure is unnecessary. Docker is required.",
+    "gold_resume_skills": ["Python", "Java", "AWS", "Azure", "Docker"],
+    "gold_required_jd_skills": ["Docker"],
+    "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-020",
+    "resume_text": "Python and AWS delivery experience.",
+    "job_description": "Python is preferred, but Python is required. AWS is a bonus.",
+    "gold_resume_skills": ["Python", "AWS"],
+    "gold_required_jd_skills": ["Python"],
+    "gold_preferred_jd_skills": ["AWS"]
+  },
+  {
+    "case_id": "synthetic-021",
+    "resume_text": "Used SQL, Python, AWS, Azure, and Kubernetes.",
+    "job_description": "Required\nSQL\nPython\nPreferred\nAWS\nAzure\nKubernetes",
+    "gold_resume_skills": ["SQL", "Python", "AWS", "Azure", "Kubernetes"],
+    "gold_required_jd_skills": ["SQL", "Python"],
+    "gold_preferred_jd_skills": ["AWS", "Azure", "Kubernetes"]
+  },
+  {
+    "case_id": "synthetic-022",
+    "resume_text": "Python is mentioned in a note. SQLAlchemy is used for data access.",
+    "job_description": "Python and JavaScript are required. Java is not required. SQLAlchemy experience is not required.",
+    "gold_resume_skills": ["Python"],
+    "gold_required_jd_skills": ["Python", "JavaScript"],
+    "gold_preferred_jd_skills": []
   }
 ]

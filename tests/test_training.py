@@ -94,7 +94,7 @@ def test_private_skill_benchmark_rejects_cases_without_consent(tmp_path):
 def test_synthetic_skill_suite_reports_scope_and_aggregate_metrics():
     report = evaluate_synthetic_cases()
 
-    assert report["case_count"] == 15
+    assert report["case_count"] == 22
     assert "synthetic" in report["evaluation_scope"].casefold()
     assert report["resume_skill_extraction"]["micro"]["f1"] == 1.0
     assert report["required_job_skills"]["micro"]["f1"] == 1.0
