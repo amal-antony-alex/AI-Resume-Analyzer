@@ -12,7 +12,7 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 - The source code has an MIT license. README notes that media, model artifacts, and project documents may have separate rights.
 - Streamlit hosting and privacy terms are reviewed in [the Community Cloud review](streamlit-community-cloud-review.md). Upload, session, log, and backup retention details for this app remain unverified.
 - The repository has a copy-ready [notice for existing clones](history-rewrite-notice.md) after the resume-history rewrite.
-- Published commit `31040d9` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53141397856) on Python 3.11 and 3.13. The synthetic classifier-report additions currently in the local worktree still need their own remote run.
+- Published commit `31040d9` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53141397856) on Python 3.11 and 3.13. Newer local classifier-report and exhaustive alias-check changes still need their own remote run.
 
 ## Next work in order
 
@@ -27,4 +27,4 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 ## Current verification
 
-The current local checks pass with 56 tests, Ruff, compilation, `pip check`, and `git diff --check`. The locally verified classifier-report additions still need GitHub Actions validation. Synthetic checks do not replace real-data validation.
+The current local checks pass with 198 tests, Ruff, compilation, `pip check`, and `git diff --check`. The latest local classifier-report and exhaustive alias-check additions still need GitHub Actions validation. Synthetic checks do not replace real-data validation.

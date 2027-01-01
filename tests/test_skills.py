@@ -1,4 +1,27 @@
-from skills import extract_job_requirements, extract_skills, skill_gap_analysis
+import pytest
+
+from skills import (
+    SKILL_ALIASES,
+    extract_job_requirements,
+    extract_skills,
+    skill_gap_analysis,
+)
+
+SKILL_ALIAS_CASES = [
+    (canonical, alias)
+    for canonical, aliases in SKILL_ALIASES.items()
+    for alias in aliases
+]
+
+
+@pytest.mark.parametrize(("canonical", "alias"), SKILL_ALIAS_CASES)
+def test_each_configured_alias_matches_with_case_and_punctuation(canonical, alias):
+    assert extract_skills(f"Experience: {alias.lower()}!") == [canonical]
+
+
+@pytest.mark.parametrize(("canonical", "alias"), SKILL_ALIAS_CASES)
+def test_each_configured_alias_respects_embedded_word_boundaries(canonical, alias):
+    assert extract_skills(f"x{alias}y") == []
 
 
 def test_skill_extraction_handles_aliases_and_word_boundaries():
