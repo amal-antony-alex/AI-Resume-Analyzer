@@ -14,6 +14,7 @@ from skills import extract_skill_evidence, extract_skills
 
 MAX_PDF_PAGES = 20
 MAX_PDF_BYTES = 10 * 1024 * 1024
+MAX_EXTRACTED_TEXT_BYTES = 1 * 1024 * 1024
 PDF_EXTRACTION_TIMEOUT_SECONDS = 10
 NOT_FOUND = "Not confidently identified"
 _EMAIL_PATTERN = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
@@ -89,6 +90,10 @@ def extract_resume_text(source: str | BinaryIO) -> str:
         raise PDFExtractionError("The isolated PDF parser could not be started.") from exc
 
     if completed.returncode != 0:
+        if completed.returncode == 3:
+            raise PDFExtractionError(
+                "Extracted PDF text exceeds the 1 MB processing limit."
+            )
         raise PDFExtractionError("The PDF is damaged, password-protected, or unsupported.")
     try:
         return completed.stdout.decode("utf-8").strip()

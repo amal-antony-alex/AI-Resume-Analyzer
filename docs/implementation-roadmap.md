@@ -4,7 +4,7 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 ## Completed in the current local worktree
 
-- PDF extraction has a 10 MB input limit, a 20-page limit, and a 10-second worker timeout. The parser security review documents that these controls do not provide an operating-system sandbox or memory quota.
+- PDF extraction has a 10 MB input limit, a 20-page limit, a 1 MB streamed-text output cap, and a 10-second worker timeout. These controls do not provide an operating-system sandbox or memory quota.
 - Resume name parsing supports Unicode letters and normalizes decomposed text to NFC. Synthetic parser tests cover accented names.
 - Skill extraction has 33 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It handles explicit skill groups joined by “or,” including comma-separated options with a final “or,” as one coverage requirement. Regressions cover `.py` filename false positives, aliases, and negated experience/prerequisite wording.
 - The required/preferred parser has regression tests for negation phrases including “no need to know” and “not a strict requirement.” Slash-separated and nested alternatives remain outside the supported syntax.
@@ -12,7 +12,7 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 - The source code has an MIT license. README notes that media, model artifacts, and project documents may have separate rights.
 - Streamlit hosting and privacy terms are reviewed in [the Community Cloud review](streamlit-community-cloud-review.md). Upload, session, log, and backup retention details for this app remain unverified.
 - The repository has a copy-ready [notice for existing clones](history-rewrite-notice.md) after the resume-history rewrite.
-- Published commit `4066bde` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53142993534) on Python 3.11 and 3.13. This run includes the classifier-report, exhaustive alias-check, and negated-requirement changes.
+- Published commit `4066bde` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53142993534) on Python 3.11 and 3.13. The newer streamed PDF output cap remains local pending its own remote run.
 
 ## Next work in order
 
@@ -27,4 +27,4 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 ## Current verification
 
-The current checks pass with 200 tests, Ruff, compilation, `pip check`, and `git diff --check`. GitHub Actions has passed on Python 3.11 and 3.13. Synthetic checks do not replace real-data validation.
+The current checks pass with 203 tests, Ruff, compilation, `pip check`, and `git diff --check`. The latest PDF output-cap change still needs GitHub Actions validation. Synthetic checks do not replace real-data validation.

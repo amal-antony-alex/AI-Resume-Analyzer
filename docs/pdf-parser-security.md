@@ -5,7 +5,7 @@ Reviewed January 1, 2027. Recheck upstream advisories before public deployment b
 ## Current controls
 
 - `pdfminer.six` is pinned to `20260107`. This is newer than the `20251230` release that replaced unsafe pickle-backed CMap storage and addressed the reported arbitrary-code-execution issue.
-- PDF bytes are capped at 10 MB before parsing, and extraction is limited to the first 20 pages.
+- PDF bytes are capped at 10 MB before parsing, extraction is limited to the first 20 pages, and streamed extracted text is capped at 1 MB.
 - Text extraction runs in a separate Python process. The parent stops the worker after 10 seconds and reports a timeout. This contains CPU timeouts to the child process, but it is not an operating-system sandbox and provides no memory quota.
 - The worker receives PDF bytes through standard input and returns extracted text through standard output. It does not intentionally write the PDF or extracted text to disk.
 
@@ -13,9 +13,9 @@ Reviewed January 1, 2027. Recheck upstream advisories before public deployment b
 
 Three December 2026 CVEs affect `pdfminer.six` through `20260107`, the latest release available during this review. Two describe CPU denial of service, including expensive ASCII85 regular-expression processing (`CVE-2026-152863`) and LZW decoding (`CVE-2026-152864`). `CVE-2026-148942` describes an infinite loop when resolving self-referencing indirect objects. The records and upstream project discussions reviewed here do not identify a released fixed version. The subprocess timeout limits how long these CPU or loop cases can run, but it is a mitigation rather than an upstream fix. It does not eliminate memory-exhaustion risks or unknown parser vulnerabilities.
 
-`CVE-2026-148941` describes path traversal when `ImageWriter` saves images using PDF-controlled image names. The current worker calls `pdfminer.high_level.extract_text` and does not use `ImageWriter` or image-export APIs, so this specific file-write path was not found in the current flow. Upstream pull request #1303 remains open and its discussion identifies additional path-safety details under review. Recheck the fix and exposure before adding image extraction or changing parser usage.
+`CVE-2026-148941` describes path traversal when `ImageWriter` saves images using PDF-controlled image names. The current worker streams text with `pdfminer.high_level.extract_text_to_fp` and does not use `ImageWriter` or image-export APIs, so this specific file-write path was not found in the current flow. Upstream pull request #1303 remains open and its discussion identifies additional path-safety details under review. Recheck the fix and exposure before adding image extraction or changing parser usage.
 
-Until upstream fixes the reported issues or the app uses a stronger sandbox with CPU and memory limits, treat PDF uploads as untrusted and avoid exposing the parser to a broad public audience. The file-size, page, and time limits are defense-in-depth controls. They do not establish that arbitrary PDFs are safe.
+Until upstream fixes the reported issues or the app uses a stronger sandbox with CPU and memory limits, treat PDF uploads as untrusted and avoid exposing the parser to a broad public audience. The file-size, page, output-size, and time limits are defense-in-depth controls. They do not establish that arbitrary PDFs are safe.
 
 ## Dependency audit
 

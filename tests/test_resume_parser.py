@@ -1,9 +1,11 @@
 import subprocess
-from io import BytesIO
+from io import BytesIO, StringIO
+from types import SimpleNamespace
 
 import pytest
 
 import resume_parser
+import resume_parser_worker
 from resume_parser import (
     MAX_PDF_BYTES,
     NOT_FOUND,
@@ -13,6 +15,7 @@ from resume_parser import (
     parse_resume,
     parse_resume_text,
 )
+from resume_parser_worker import _BoundedBytesIO, _OutputLimitExceeded
 
 
 def test_text_parser_extracts_name_email_and_skills():
@@ -70,6 +73,44 @@ def test_oversized_pdf_is_rejected_before_worker_start(monkeypatch):
     monkeypatch.setattr(resume_parser.subprocess, "run", fail_if_called)
     with pytest.raises(PDFExtractionError, match="10 MB"):
         resume_parser.extract_resume_text(BytesIO(b"x" * (MAX_PDF_BYTES + 1)))
+
+
+def test_extraction_worker_output_limit_is_reported(monkeypatch):
+    command = ["python", "-m", "resume_parser_worker"]
+
+    def report_output_limit(*args, **kwargs):
+        return subprocess.CompletedProcess(command, 3, b"", b"")
+
+    monkeypatch.setattr(resume_parser.subprocess, "run", report_output_limit)
+    with pytest.raises(PDFExtractionError, match="1 MB processing limit"):
+        resume_parser.extract_resume_text(BytesIO(b"synthetic-pdf-bytes"))
+
+
+def test_worker_bounded_stream_rejects_output_above_byte_cap(monkeypatch):
+    monkeypatch.setattr("resume_parser_worker.MAX_EXTRACTED_TEXT_BYTES", 4)
+    output = _BoundedBytesIO()
+
+    assert output.write(b"1234") == 4
+    with pytest.raises(_OutputLimitExceeded):
+        output.write(b"5")
+
+
+def test_worker_enforces_output_cap_during_synthetic_pdf_extraction(monkeypatch):
+    monkeypatch.setattr(resume_parser_worker, "MAX_EXTRACTED_TEXT_BYTES", 4)
+    stderr = StringIO()
+    stdout = BytesIO()
+    monkeypatch.setattr(
+        resume_parser_worker.sys,
+        "stdin",
+        SimpleNamespace(buffer=BytesIO(_one_page_pdf("Taylor Example"))),
+    )
+    monkeypatch.setattr(
+        resume_parser_worker.sys, "stdout", SimpleNamespace(buffer=stdout)
+    )
+    monkeypatch.setattr(resume_parser_worker.sys, "stderr", stderr)
+
+    assert resume_parser_worker.main() == 3
+    assert "1 MB processing limit" in stderr.getvalue()
 
 
 def test_pdf_worker_timeout_is_reported(monkeypatch):
