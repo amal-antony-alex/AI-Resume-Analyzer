@@ -12,7 +12,7 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 - The source code has an MIT license. README notes that media, model artifacts, and project documents may have separate rights.
 - Streamlit hosting and privacy terms are reviewed in [the Community Cloud review](streamlit-community-cloud-review.md). Upload, session, log, and backup retention details for this app remain unverified.
 - The repository has a copy-ready [notice for existing clones](history-rewrite-notice.md) after the resume-history rewrite.
-- Published commit `4066bde` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53142993534) on Python 3.11 and 3.13. The newer streamed PDF output cap remains local pending its own remote run.
+- Published commit `13ff086` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53144031280) on Python 3.11 and 3.13, including the streamed PDF output cap.
 
 ## Next work in order
 
@@ -27,4 +27,4 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 ## Current verification
 
-The current checks pass with 203 tests, Ruff, compilation, `pip check`, and `git diff --check`. The latest PDF output-cap change still needs GitHub Actions validation. Synthetic checks do not replace real-data validation.
+The current checks pass with 203 tests, Ruff, compilation, `pip check`, and `git diff --check`. GitHub Actions has passed on Python 3.11 and 3.13. Synthetic checks do not replace real-data validation.
