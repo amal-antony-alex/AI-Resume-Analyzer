@@ -30,7 +30,7 @@ def _parse_label_cell(value: object) -> list[str]:
     return canonicalize_skills([part.strip() for part in str(value).split(";") if part.strip()])
 
 
-def _score(gold_rows: list[list[str]], predicted_rows: list[list[str]]) -> dict[str, object]:
+def score_skill_sets(gold_rows: list[list[str]], predicted_rows: list[list[str]]) -> dict[str, object]:
     labels = sorted(
         {label for row in gold_rows + predicted_rows for label in row},
         key=str.casefold,
@@ -96,9 +96,9 @@ def evaluate_benchmark(csv_path: Path) -> dict[str, object]:
     return {
         "benchmark_cases": int(len(frame)),
         "privacy_scope": "Aggregate skill metrics only. No resume or job-description text is included.",
-        "resume_skill_extraction": _score(gold_resume, predicted_resume),
-        "required_job_skills": _score(gold_required, predicted_required),
-        "preferred_job_skills": _score(gold_preferred, predicted_preferred),
+        "resume_skill_extraction": score_skill_sets(gold_resume, predicted_resume),
+        "required_job_skills": score_skill_sets(gold_required, predicted_required),
+        "preferred_job_skills": score_skill_sets(gold_preferred, predicted_preferred),
     }
 
 

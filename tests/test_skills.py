@@ -13,6 +13,10 @@ def test_skill_extraction_handles_common_technology_variants_without_substring_h
     ) == ["JavaScript", "PostgreSQL", "React", "REST API", "SQLite"]
 
 
+def test_skill_aliases_do_not_report_contained_technology_names_separately():
+    assert extract_skills("React JS, My SQL, and Node.js") == ["MySQL", "Node.js", "React"]
+
+
 def test_skill_gap_compares_resume_against_job_requirements():
     result = skill_gap_analysis(
         ["Python", "JS"],
@@ -75,3 +79,15 @@ def test_not_required_but_preferred_skill_is_reported_as_preferred():
     requirements = extract_job_requirements("Python is not required but preferred.")
     assert requirements.required == []
     assert requirements.preferred == ["Python"]
+
+
+def test_shared_negation_applies_to_all_skills_in_a_conjunction():
+    requirements = extract_job_requirements("AWS and Azure are not mandatory.")
+    assert requirements.required == []
+    assert requirements.preferred == []
+
+
+def test_desirable_marks_a_skill_as_preferred():
+    requirements = extract_job_requirements("FastAPI is desirable.")
+    assert requirements.required == []
+    assert requirements.preferred == ["FastAPI"]

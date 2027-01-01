@@ -1,0 +1,98 @@
+[
+  {
+    "case_id": "synthetic-001",
+    "resume_text": "Python developer with JavaScript and SQL experience.",
+    "job_description": "Required: Python and SQL. Preferred: AWS.",
+    "gold_resume_skills": ["Python", "JavaScript", "SQL"],
+    "gold_required_jd_skills": ["Python", "SQL"],
+    "gold_preferred_jd_skills": ["AWS"]
+  },
+  {
+    "case_id": "synthetic-002",
+    "resume_text": "Built React JS interfaces backed by PostgreSQL.",
+    "job_description": "Must have React and PostgreSQL. Nice to have AWS.",
+    "gold_resume_skills": ["React", "PostgreSQL"],
+    "gold_required_jd_skills": ["React", "PostgreSQL"],
+    "gold_preferred_jd_skills": ["AWS"]
+  },
+  {
+    "case_id": "synthetic-003",
+    "resume_text": "JavaScript applications and SQLAlchemy data access.",
+    "job_description": "JavaScript and Java are required. SQL is not required.",
+    "gold_resume_skills": ["JavaScript"],
+    "gold_required_jd_skills": ["JavaScript", "Java"],
+    "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-004",
+    "resume_text": "Experience with C Sharp and C++.",
+    "job_description": "C# is essential. C++ is a plus.",
+    "gold_resume_skills": ["C#", "C++"],
+    "gold_required_jd_skills": ["C#"],
+    "gold_preferred_jd_skills": ["C++"]
+  },
+  {
+    "case_id": "synthetic-005",
+    "resume_text": "Used My SQL for a small application.",
+    "job_description": "MySQL is required; SQLite3 is optional.",
+    "gold_resume_skills": ["MySQL"],
+    "gold_required_jd_skills": ["MySQL"],
+    "gold_preferred_jd_skills": ["SQLite"]
+  },
+  {
+    "case_id": "synthetic-006",
+    "resume_text": "Created RESTful APIs with FastAPI.",
+    "job_description": "REST APIs are required. FastAPI is desirable.",
+    "gold_resume_skills": ["REST API", "FastAPI"],
+    "gold_required_jd_skills": ["REST API"],
+    "gold_preferred_jd_skills": ["FastAPI"]
+  },
+  {
+    "case_id": "synthetic-007",
+    "resume_text": "Python and AWS deployment work.",
+    "job_description": "Python required. No requirement for AWS. Azure is preferred.",
+    "gold_resume_skills": ["Python", "AWS"],
+    "gold_required_jd_skills": ["Python"],
+    "gold_preferred_jd_skills": ["Azure"]
+  },
+  {
+    "case_id": "synthetic-008",
+    "resume_text": "Created NodeJS services and used SQLite.",
+    "job_description": "Node.js is a minimum requirement. SQLite is not required but preferred.",
+    "gold_resume_skills": ["Node.js", "SQLite"],
+    "gold_required_jd_skills": ["Node.js"],
+    "gold_preferred_jd_skills": ["SQLite"]
+  },
+  {
+    "case_id": "synthetic-009",
+    "resume_text": "HTML, CSS, and React projects.",
+    "job_description": "Required skills: HTML, CSS, and React. Kubernetes is a bonus.",
+    "gold_resume_skills": ["HTML", "CSS", "React"],
+    "gold_required_jd_skills": ["HTML", "CSS", "React"],
+    "gold_preferred_jd_skills": ["Kubernetes"]
+  },
+  {
+    "case_id": "synthetic-010",
+    "resume_text": "Communication, planning, and teamwork.",
+    "job_description": "Seeking a motivated teammate with communication skills.",
+    "gold_resume_skills": [],
+    "gold_required_jd_skills": [],
+    "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-011",
+    "resume_text": "Designed data analysis pipelines with Pandas and NumPy.",
+    "job_description": "Data analytics and Pandas required. TensorFlow would be advantageous.",
+    "gold_resume_skills": ["Data Analysis", "Pandas", "NumPy"],
+    "gold_required_jd_skills": ["Data Analysis", "Pandas"],
+    "gold_preferred_jd_skills": ["TensorFlow"]
+  },
+  {
+    "case_id": "synthetic-012",
+    "resume_text": "Worked with AWS, Azure, and Google Cloud.",
+    "job_description": "GCP required. AWS and Azure are not mandatory.",
+    "gold_resume_skills": ["AWS", "Azure", "Google Cloud"],
+    "gold_required_jd_skills": ["Google Cloud"],
+    "gold_preferred_jd_skills": []
+  }
+]

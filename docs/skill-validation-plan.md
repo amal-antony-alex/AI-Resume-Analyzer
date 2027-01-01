@@ -4,6 +4,8 @@
 
 The checked-in tests use synthetic text and phrase-level cases. They verify aliases, preferred-section handling, word boundaries, and required-skill coverage. They do not establish recall or precision on real resumes or job descriptions. No real-resume benchmark is currently checked into this repository.
 
+`data/synthetic_skill_cases.json` contains 12 hand-authored resume and job-description cases. Run `python -m training.evaluate_synthetic_skill_cases` to produce aggregate micro and macro precision, recall, and F1 for resume extraction and required/preferred job skills. The current cases score 1.0 on each metric. This means the implementation matches these deliberately selected regression cases. It is not a representative sample and does not estimate real-document accuracy.
+
 ## Pilot data and consent
 
 Start with a small qualitative pilot of roughly 20–30 resume/job-description pairs. This size is useful for finding common failures and is not a statistically representative performance estimate.

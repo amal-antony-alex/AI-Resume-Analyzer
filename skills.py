@@ -87,21 +87,31 @@ def canonicalize_skills(skills: list[str] | tuple[str, ...] | set[str]) -> list[
     return sorted(canonical, key=str.casefold)
 
 
+def _find_skill_matches(text: str) -> list[tuple[str, re.Match[str]]]:
+    """Find longest skill mentions first and discard aliases nested inside them."""
+    accepted: list[tuple[str, re.Match[str]]] = []
+    for canonical, pattern in _SKILL_PATTERNS:
+        for match in pattern.finditer(text):
+            if any(
+                outer.start() <= match.start() and match.end() <= outer.end()
+                for _, outer in accepted
+            ):
+                continue
+            accepted.append((canonical, match))
+    return sorted(accepted, key=lambda item: item[1].start())
+
+
 def extract_skills(text: str) -> list[str]:
     """Extract known skills using word-aware aliases."""
-    found: set[str] = set()
-    for canonical, pattern in _SKILL_PATTERNS:
-        if pattern.search(text):
-            found.add(canonical)
+    found = {canonical for canonical, _ in _find_skill_matches(text)}
     return sorted(found, key=str.casefold)
 
 
 def extract_skill_evidence(text: str) -> dict[str, str]:
     """Return a short source-text excerpt for each detected canonical skill."""
     evidence: dict[str, str] = {}
-    for canonical, pattern in _SKILL_PATTERNS:
-        match = pattern.search(text)
-        if not match or canonical in evidence:
+    for canonical, match in _find_skill_matches(text):
+        if canonical in evidence:
             continue
         starts = [text.rfind(mark, 0, match.start()) for mark in (".", "\n", ";")]
         start = max(starts) + 1
@@ -115,7 +125,7 @@ def extract_skill_evidence(text: str) -> dict[str, str]:
 
 
 _PREFERRED_CONTEXT = re.compile(
-    r"\b(preferred|preferable|nice to have|bonus|a plus|desired|advantageous|optional)\b",
+    r"\b(preferred|preferable|nice to have|bonus|a plus|desired|desirable|advantageous|optional)\b",
     re.IGNORECASE,
 )
 _REQUIRED_CONTEXT = re.compile(
@@ -141,31 +151,40 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
     text = job_description or ""
 
     section_is_preferred = False
-    chunks = re.split(r"(?<=[.!?])\s+|[;,]|\n+|\band\b", text, flags=re.IGNORECASE)
-    for line in chunks:
-        line_has_preferred = bool(_PREFERRED_CONTEXT.search(line))
-        line_has_required = bool(_REQUIRED_CONTEXT.search(line))
-        if line_has_preferred and not line_has_required:
-            section_is_preferred = True
-        elif line_has_required and not _PREFERRED_CONTEXT.search(line):
-            section_is_preferred = False
+    sentences = re.split(r"(?<=[.!?])\s+|[;,]|\n+", text, flags=re.IGNORECASE)
+    for sentence in sentences:
+        clauses = re.split(r"\band\b", sentence, flags=re.IGNORECASE)
+        for index, line in enumerate(clauses):
+            line_has_preferred = bool(_PREFERRED_CONTEXT.search(line))
+            line_has_required = bool(_REQUIRED_CONTEXT.search(line))
+            line_not_required = bool(_NOT_REQUIRED_CONTEXT.search(line))
+            if index + 1 < len(clauses) and not (
+                line_has_preferred or line_has_required or line_not_required
+            ):
+                following = clauses[index + 1]
+                if _PREFERRED_CONTEXT.search(following):
+                    line_has_preferred = True
+                elif _NOT_REQUIRED_CONTEXT.search(following):
+                    line_not_required = True
 
-        for canonical, pattern in _SKILL_PATTERNS:
-            matches = list(pattern.finditer(line))
-            if not matches:
-                continue
-            if _NOT_REQUIRED_CONTEXT.search(line):
-                if line_has_preferred:
+            if line_has_preferred and not line_has_required:
+                section_is_preferred = True
+            elif line_has_required and not line_has_preferred:
+                section_is_preferred = False
+
+            for canonical, _ in _find_skill_matches(line):
+                if line_not_required:
+                    if line_has_preferred:
+                        preferred.add(canonical)
+                    continue
+                if line_has_required and not line_has_preferred:
+                    required.add(canonical)
+                elif line_has_preferred:
                     preferred.add(canonical)
-                continue
-            if line_has_required and not _PREFERRED_CONTEXT.search(line):
-                required.add(canonical)
-            elif line_has_preferred:
-                preferred.add(canonical)
-            elif section_is_preferred:
-                preferred.add(canonical)
-            else:
-                required.add(canonical)
+                elif section_is_preferred:
+                    preferred.add(canonical)
+                else:
+                    required.add(canonical)
 
     # If a skill appears in both contexts, the explicit required mention wins.
     preferred -= required

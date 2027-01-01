@@ -3,6 +3,7 @@ import pytest
 
 from training.generate_dataset import generate_dataset
 from training.evaluate_skill_benchmark import evaluate_benchmark
+from training.evaluate_synthetic_skill_cases import evaluate_synthetic_cases
 import training.train_models as training
 from training.train_models import _evaluate_target
 
@@ -88,3 +89,13 @@ def test_private_skill_benchmark_rejects_cases_without_consent(tmp_path):
     }]).to_csv(path, index=False)
     with pytest.raises(ValueError, match="confirmed consent"):
         evaluate_benchmark(path)
+
+
+def test_synthetic_skill_suite_reports_scope_and_aggregate_metrics():
+    report = evaluate_synthetic_cases()
+
+    assert report["case_count"] == 12
+    assert "synthetic" in report["evaluation_scope"].casefold()
+    assert report["resume_skill_extraction"]["micro"]["f1"] == 1.0
+    assert report["required_job_skills"]["micro"]["f1"] == 1.0
+    assert report["preferred_job_skills"]["micro"]["f1"] == 1.0
