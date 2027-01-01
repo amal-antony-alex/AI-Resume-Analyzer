@@ -1,6 +1,9 @@
 from pathlib import Path
 
+from streamlit import config
 from streamlit.testing.v1 import AppTest
+
+from resume_parser import MAX_PDF_BYTES
 
 APP_PATH = Path(__file__).resolve().parents[1] / "App.py"
 
@@ -27,6 +30,10 @@ def _synthetic_pdf(text: str) -> bytes:
         f"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n".encode("ascii")
     )
     return bytes(output)
+
+
+def test_streamlit_upload_limit_matches_parser_limit():
+    assert config.get_option("server.maxUploadSize") * 1024 * 1024 == MAX_PDF_BYTES
 
 
 def test_app_starts_without_an_uploaded_resume():

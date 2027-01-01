@@ -5,6 +5,7 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 ## Completed in the current local worktree
 
 - PDF extraction has a 10 MB input limit, a 20-page limit, a 1 MB streamed-text output cap, and a 10-second worker timeout. These controls do not provide an operating-system sandbox or memory quota.
+- Streamlit's server upload limit is set to 10 MB and covered by a regression test that keeps it aligned with the parser's input limit.
 - Resume name parsing supports Unicode letters and normalizes decomposed text to NFC. Synthetic parser tests cover accented names.
 - Skill extraction has 33 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It handles explicit skill groups joined by “or,” including comma-separated options with a final “or,” as one coverage requirement. Regressions cover `.py` filename false positives, aliases, and negated experience/prerequisite wording.
 - The required/preferred parser has regression tests for negation phrases including “no need to know” and “not a strict requirement.” Slash-separated and nested alternatives remain outside the supported syntax.
