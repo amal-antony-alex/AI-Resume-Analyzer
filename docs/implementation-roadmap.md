@@ -28,4 +28,4 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 ## Current verification
 
-The current checks pass with 203 tests, Ruff, compilation, `pip check`, and `git diff --check`. GitHub Actions has passed on Python 3.11 and 3.13. Synthetic checks do not replace real-data validation.
+The current checks pass with 204 tests, Ruff, compilation, `pip check`, and `git diff --check`. GitHub Actions has passed on Python 3.11 and 3.13. Synthetic checks do not replace real-data validation.
