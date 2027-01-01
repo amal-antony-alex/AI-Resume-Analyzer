@@ -250,11 +250,18 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
     required_alternatives = {
         group for group in required_alternatives if not (set(group) & required)
     }
-    preferred_alternatives = {
-        group
-        for group in preferred_alternatives
-        if not (set(group) & (required | required_alternative_members))
-    }
+    normalized_preferred_alternatives: set[tuple[str, ...]] = set()
+    for group in preferred_alternatives:
+        if set(group) & required:
+            continue
+        remaining_options = tuple(
+            skill for skill in group if skill not in required_alternative_members
+        )
+        if len(remaining_options) == 1:
+            preferred.add(remaining_options[0])
+        elif len(remaining_options) > 1:
+            normalized_preferred_alternatives.add(remaining_options)
+    preferred_alternatives = normalized_preferred_alternatives
     required_alternative_members = {
         skill for group in required_alternatives for skill in group
     }

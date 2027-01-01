@@ -73,6 +73,15 @@ def test_chained_or_alternatives_form_one_requirement_group():
     assert result["required_coverage"] == 100.0
 
 
+def test_required_options_are_removed_from_overlapping_preferred_alternatives():
+    requirements = extract_job_requirements(
+        "Python or JavaScript is required. JavaScript or TypeScript is preferred."
+    )
+    assert requirements.required_alternatives == [["JavaScript", "Python"]]
+    assert requirements.preferred == ["TypeScript"]
+    assert requirements.preferred_alternatives == []
+
+
 def test_empty_job_description_has_no_coverage_score():
     result = skill_gap_analysis(["Python"], "")
     assert result["required_skills"] == []

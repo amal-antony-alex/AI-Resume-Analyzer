@@ -27,4 +27,4 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 ## Current verification
 
-The current local checks pass with 50 tests, Ruff, compilation, `pip check`, and `git diff --check`. These checks do not replace GitHub Actions on the updated commits or real-data validation.
+The current local checks pass with 51 tests, Ruff, compilation, `pip check`, and `git diff --check`. These checks do not replace GitHub Actions on the updated commits or real-data validation.
