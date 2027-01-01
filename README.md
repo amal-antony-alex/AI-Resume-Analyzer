@@ -58,9 +58,9 @@ python -m training.evaluate_synthetic_skill_cases
 
 `training/train_models.py` uses stratified random holdout evaluation and writes `models/evaluation.json`, including per-class precision, recall, F1, support, confusion matrices, and majority-class baseline accuracy. Because there are no real-resume sources or person identifiers in the synthetic dataset, these metrics are not a benchmark of real-world performance and cannot establish generalization.
 
-The current synthetic holdout yielded 100% accuracy for both labels, compared with majority-class baselines of 19.6% for job role and 33.3% for experience. This is consistent with the generated templates carrying strong label clues. It is not evidence that the classifiers can correctly classify real resumes.
+The random synthetic holdout yields 100% accuracy for both labels, compared with majority-class baselines of 19.6% for job role and 33.3% for experience. Stress evaluations in the same report expose generator shortcuts. When one generated wording template per experience class is held out, experience accuracy drops to about 5.5%, below the 28.6% majority-class baseline. The role stress evaluation removes the first sentence, which names the target role, and still scores 100% because each synthetic role has its own skill vocabulary. These results show that the models learn properties of this generator. They are not evidence of performance on real resumes.
 
-The role and experience classifiers run only when the user opts in through the checkbox. Their predictions do not select learning resources and are excluded from the CSV export because their performance has not been evaluated on representative real resumes.
+The role and experience classifiers run only when the user opts in through the checkbox. They remain experimental, their predictions do not select learning resources, and they are excluded from the CSV export because neither synthetic evaluation establishes performance on representative real resumes.
 
 The serialized model files are trusted project artifacts loaded with joblib. Do not load model files from untrusted sources.
 

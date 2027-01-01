@@ -50,6 +50,11 @@ def test_training_writes_reproducible_artifacts_and_evaluation_report(tmp_path, 
     assert report["training_settings"]["classifier"] == "LogisticRegression"
     assert report["versions"]["scikit_learn"]
     assert report["job_role"]["confusion_matrix"]
+    stress = report["synthetic_stress_tests"]
+    assert "Synthetic stress tests only" in stress["evaluation_scope"]
+    assert stress["experience_unseen_template"]["test_rows"] > 0
+    assert stress["experience_unseen_template"]["classification_report"]["macro avg"]["recall"] < 1.0
+    assert stress["job_role_without_role_name_sentence"]["classification_report"]["macro avg"]["precision"] > 0.0
     assert (model_dir / "evaluation.json").is_file()
     assert (model_dir / "job_role_model.pkl").is_file()
     assert (model_dir / "experience_model.pkl").is_file()

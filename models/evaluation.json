@@ -67,7 +67,8 @@
     ],
     "model_accuracy": 1.0,
     "most_frequent_baseline_accuracy": 0.3333333333333333,
-    "test_rows": 51
+    "test_rows": 51,
+    "train_rows": 204
   },
   "job_role": {
     "classification_report": {
@@ -161,12 +162,179 @@
     ],
     "model_accuracy": 1.0,
     "most_frequent_baseline_accuracy": 0.19607843137254902,
-    "test_rows": 51
+    "test_rows": 51,
+    "train_rows": 204
   },
   "split": {
     "random_state": 42,
     "strategy": "stratified random holdout",
     "test_size": 0.2
+  },
+  "synthetic_stress_tests": {
+    "evaluation_scope": "Synthetic stress tests only. Experience testing holds out one generated wording template per class. Role testing removes the generated sentence that names the target role. Neither test estimates real-resume performance.",
+    "experience_unseen_template": {
+      "classification_report": {
+        "Experienced": {
+          "f1-score": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 31.0
+        },
+        "Fresher": {
+          "f1-score": 0.23809523809523808,
+          "precision": 0.3125,
+          "recall": 0.19230769230769232,
+          "support": 26.0
+        },
+        "Intermediate": {
+          "f1-score": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 34.0
+        },
+        "accuracy": 0.054945054945054944,
+        "macro avg": {
+          "f1-score": 0.07936507936507936,
+          "precision": 0.10416666666666667,
+          "recall": 0.06410256410256411,
+          "support": 91.0
+        },
+        "weighted avg": {
+          "f1-score": 0.06802721088435373,
+          "precision": 0.08928571428571429,
+          "recall": 0.054945054945054944,
+          "support": 91.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          11,
+          20
+        ],
+        [
+          2,
+          5,
+          19
+        ],
+        [
+          34,
+          0,
+          0
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "Experienced",
+        "Fresher",
+        "Intermediate"
+      ],
+      "held_out_template_by_class": {
+        "Experienced": "expertise in designing scalable systems with {job_role}",
+        "Fresher": "seeking entry level position in {job_role}",
+        "Intermediate": "1 to 2 years of experience working with {job_role}"
+      },
+      "held_out_template_index": 2,
+      "model_accuracy": 0.054945054945054944,
+      "most_frequent_baseline_accuracy": 0.2857142857142857,
+      "test_rows": 91,
+      "train_rows": 164
+    },
+    "job_role_without_role_name_sentence": {
+      "classification_report": {
+        "Android Development": {
+          "f1-score": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 10.0
+        },
+        "Data Science": {
+          "f1-score": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 10.0
+        },
+        "IOS Development": {
+          "f1-score": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 10.0
+        },
+        "UI-UX": {
+          "f1-score": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 11.0
+        },
+        "Web Development": {
+          "f1-score": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 10.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "f1-score": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 51.0
+        },
+        "weighted avg": {
+          "f1-score": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 51.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          10,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          10
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "Android Development",
+        "Data Science",
+        "IOS Development",
+        "UI-UX",
+        "Web Development"
+      ],
+      "model_accuracy": 1.0,
+      "most_frequent_baseline_accuracy": 0.19607843137254902,
+      "removed_text": "First generated sentence containing the role name",
+      "test_rows": 51,
+      "train_rows": 204
+    }
   },
   "training_settings": {
     "classifier": "LogisticRegression",
