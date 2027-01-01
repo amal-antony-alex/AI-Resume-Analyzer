@@ -97,12 +97,28 @@ def run() -> None:
             "This prototype has no app-managed persistent storage or delete workflow. Do not "
             "upload a resume unless you are comfortable with the host’s policies."
         )
+        st.warning(
+            "If hosted on Streamlit Community Cloud, its current terms limit personal-information "
+            "processing to personal, non-commercial use and prohibit sensitive personal information. "
+            "This app cannot determine whether a resume contains sensitive information. Verify the "
+            "current provider terms before using real resumes."
+        )
+        st.markdown(
+            "[Streamlit Terms of Use](https://streamlit.io/terms-of-use) · "
+            "[Snowflake Privacy Notice](https://www.snowflake.com/en/legal/privacy/privacy-policy/)"
+        )
         return
 
     job_description = st.text_area(
         "Job description (optional)",
         height=200,
         placeholder="Paste a job description to compare its skills with the resume.",
+    )
+    st.info(
+        "If this app is hosted on Streamlit Community Cloud, its current terms limit "
+        "personal-information processing to personal, non-commercial use and prohibit "
+        "sensitive personal information. This prototype cannot identify sensitive content. "
+        "Check the current provider terms before uploading a real resume."
     )
     upload = st.file_uploader(
         "Upload a text-based PDF resume (10 MB maximum)",
