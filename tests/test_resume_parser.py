@@ -51,6 +51,7 @@ def test_name_parser_supports_unicode_letters_and_name_particles():
 
 def test_pdf_extraction_runs_in_isolated_worker_with_timeout(monkeypatch):
     calls = []
+    monkeypatch.setenv("RESUME_ANALYZER_TEST_SECRET", "must-not-reach-worker")
 
     def fake_run(command, **kwargs):
         calls.append((command, kwargs))
@@ -64,6 +65,8 @@ def test_pdf_extraction_runs_in_isolated_worker_with_timeout(monkeypatch):
     assert calls[0][0][1:] == ["-m", "resume_parser_worker"]
     assert calls[0][1]["timeout"] == PDF_EXTRACTION_TIMEOUT_SECONDS
     assert calls[0][1]["input"] == b"synthetic-pdf-bytes"
+    assert "RESUME_ANALYZER_TEST_SECRET" not in calls[0][1]["env"]
+    assert "PYTHONPATH" not in calls[0][1]["env"]
 
 
 def test_oversized_pdf_is_rejected_before_worker_start(monkeypatch):

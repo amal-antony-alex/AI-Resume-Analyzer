@@ -7,6 +7,7 @@ Reviewed January 1, 2027. Recheck upstream advisories before public deployment b
 - `pdfminer.six` is pinned to `20260107`. This is newer than the `20251230` release that replaced unsafe pickle-backed CMap storage and addressed the reported arbitrary-code-execution issue.
 - PDF bytes are capped at 10 MB before parsing, extraction is limited to the first 20 pages, and streamed extracted text is capped at 1 MB.
 - Text extraction runs in a separate Python process. The parent stops the worker after 10 seconds and reports a timeout. This contains CPU timeouts to the child process, but it is not an operating-system sandbox and provides no memory quota.
+- The parser worker receives an allowlisted environment containing only locale, path, and temporary-directory variables needed for startup. It does not inherit application environment secrets or Python path overrides. This reduces accidental environment exposure but does not restrict filesystem or network access if the parser is compromised.
 - The worker receives PDF bytes through standard input and returns extracted text through standard output. It does not intentionally write the PDF or extracted text to disk.
 
 ## Remaining known risk

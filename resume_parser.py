@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -16,6 +17,16 @@ MAX_PDF_PAGES = 20
 MAX_PDF_BYTES = 10 * 1024 * 1024
 MAX_EXTRACTED_TEXT_BYTES = 1 * 1024 * 1024
 PDF_EXTRACTION_TIMEOUT_SECONDS = 10
+_WORKER_ENVIRONMENT_KEYS = {
+    "LANG",
+    "LC_ALL",
+    "PATH",
+    "SYSTEMROOT",
+    "TEMP",
+    "TMP",
+    "TMPDIR",
+    "WINDIR",
+}
 NOT_FOUND = "Not confidently identified"
 _EMAIL_PATTERN = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 _NAME_PATTERN = re.compile(
@@ -64,6 +75,15 @@ def _read_bounded(source: BinaryIO) -> bytes:
     return b"".join(chunks)
 
 
+def _worker_environment() -> dict[str, str]:
+    """Keep parser startup variables while excluding app secrets and Python overrides."""
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if key.upper() in _WORKER_ENVIRONMENT_KEYS
+    }
+
+
 def extract_resume_text(source: str | BinaryIO) -> str:
     """Extract PDF text in a child process with strict size and time limits."""
     if isinstance(source, str):
@@ -79,6 +99,7 @@ def extract_resume_text(source: str | BinaryIO) -> str:
             input=pdf_bytes,
             capture_output=True,
             cwd=worker_directory,
+            env=_worker_environment(),
             timeout=PDF_EXTRACTION_TIMEOUT_SECONDS,
             check=False,
         )
