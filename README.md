@@ -1,6 +1,6 @@
 # AI Resume Analyzer
 
-An educational Streamlit prototype that extracts text from a resume PDF, compares detected skills with a pasted job description, and shows experimental classifiers trained on synthetic examples.
+An educational Streamlit prototype that extracts text from a resume PDF, compares detected skills with a pasted job description, and offers an experimental job-role classifier trained on synthetic examples.
 
 ## Current status and limitations
 
@@ -17,7 +17,7 @@ An educational Streamlit prototype that extracts text from a resume PDF, compare
 - Alias-aware resume skill extraction
 - Required and preferred job-description skill comparison
 - TF-IDF text-overlap indicator with an explanation
-- Opt-in experimental job-role and experience category predictions
+- Opt-in experimental job-role category prediction
 - CSV export for detected skills and job-description comparison, excluding classifier predictions
 
 ## Setup
@@ -60,7 +60,7 @@ python -m training.evaluate_synthetic_skill_cases
 
 The random synthetic holdout yields 100% accuracy for both labels, compared with majority-class baselines of 19.6% for job role and 33.3% for experience. Stress evaluations in the same report expose generator shortcuts. When one generated wording template per experience class is held out, experience accuracy drops to about 5.5%, below the 28.6% majority-class baseline. The role stress evaluation removes the first sentence, which names the target role, and still scores 100% because each synthetic role has its own skill vocabulary. These results show that the models learn properties of this generator. They are not evidence of performance on real resumes.
 
-The role and experience classifiers run only when the user opts in through the checkbox. They remain experimental, their predictions do not select learning resources, and they are excluded from the CSV export because neither synthetic evaluation establishes performance on representative real resumes.
+The job-role classifier runs only when the user opts in through the checkbox. It remains experimental, does not select learning resources, and is excluded from the CSV export because its synthetic evaluation does not establish performance on representative real resumes. The experience-level classifier is retained in the evaluation artifacts for research, but is not shown in the app because it performs poorly when generated wording templates are held out.
 
 The serialized model files are trusted project artifacts loaded with joblib. Do not load model files from untrusted sources.
 

@@ -98,7 +98,7 @@ def run() -> None:
         st.header("About this prototype")
         st.write(
             "This project demonstrates PDF text extraction, phrase-based skill comparison, "
-            "and experimental classifiers trained on synthetic examples. It is not a hiring "
+            "and an experimental job-role classifier trained on synthetic examples. It is not a hiring "
             "tool and does not establish a candidate’s qualifications."
         )
         st.subheader("Privacy")
@@ -175,10 +175,10 @@ def run() -> None:
     st.write("**Email:**", resume.email)
     st.write("**Skills detected:**", resume.skills or "None detected from the current vocabulary")
 
-    if st.checkbox("Show experimental model predictions", value=False):
+    if st.checkbox("Show experimental job-role prediction", value=False):
         st.warning(
-            "These classifiers were trained on synthetic template data. Their labels are "
-            "experimental and should not guide hiring or career decisions. They are excluded "
+            "This classifier was trained on synthetic template data, so its prediction is "
+            "experimental and should not guide hiring or career decisions. It is excluded "
             "from the CSV export."
         )
         try:
@@ -186,11 +186,9 @@ def run() -> None:
         except ModelLoadError as exc:
             st.error(str(exc))
         except Exception:  # noqa: BLE001 - keep experimental model errors out of the UI.
-            st.error("The experimental classifiers could not analyze this resume.")
+            st.error("The experimental job-role classifier could not analyze this resume.")
         else:
-            role_col, experience_col = st.columns(2)
-            role_col.metric("Predicted job-role category", str(prediction["role"]))
-            experience_col.metric("Predicted experience category", str(prediction["experience"]))
+            st.metric("Experimental job-role category", str(prediction["role"]))
 
     analysis_result = build_skill_analysis_export(resume.skills)
     if job_description.strip():
