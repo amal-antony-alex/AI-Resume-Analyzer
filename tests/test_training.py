@@ -2,7 +2,10 @@ import pandas as pd
 import pytest
 
 import training.train_models as training
-from training.evaluate_skill_benchmark import evaluate_benchmark
+from training.evaluate_skill_benchmark import (
+    evaluate_benchmark,
+    score_requirement_classification,
+)
 from training.evaluate_synthetic_skill_cases import evaluate_synthetic_cases
 from training.generate_dataset import generate_dataset
 from training.train_models import _evaluate_target
@@ -96,14 +99,32 @@ def test_private_skill_benchmark_rejects_cases_without_consent(tmp_path):
         evaluate_benchmark(path)
 
 
+def test_requirement_classification_reports_wrong_and_missing_categories():
+    report = score_requirement_classification(
+        [["Python"]],
+        [["AWS"]],
+        [["AWS"]],
+        [[]],
+    )
+
+    assert report["adjudicated_skill_mentions"] == 2
+    assert report["confusion_counts"] == {
+        "required": {"required": 0, "preferred": 0, "not_extracted": 1},
+        "preferred": {"required": 1, "preferred": 0, "not_extracted": 0},
+    }
+    assert report["macro"]["f1"] == 0.0
+
+
 def test_synthetic_skill_suite_reports_scope_and_aggregate_metrics():
     report = evaluate_synthetic_cases()
 
-    assert report["case_count"] == 22
+    assert report["case_count"] == 30
     assert "synthetic" in report["evaluation_scope"].casefold()
     assert report["resume_skill_extraction"]["micro"]["f1"] == 1.0
     assert report["required_job_skills"]["micro"]["f1"] == 1.0
     assert report["preferred_job_skills"]["micro"]["f1"] == 1.0
+    assert report["requirement_classification"]["macro"]["f1"] == 1.0
+    assert report["requirement_classification"]["adjudicated_skill_mentions"] > 0
 
 
 def test_synthetic_skill_suite_rejects_malformed_case_json(tmp_path):

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Adobe XD": ("Adobe XD",),
@@ -74,6 +74,8 @@ _ALIAS_TO_CANONICAL = {
 class SkillRequirements:
     required: list[str]
     preferred: list[str]
+    required_alternatives: list[list[str]] = field(default_factory=list)
+    preferred_alternatives: list[list[str]] = field(default_factory=list)
 
 
 def canonicalize_skills(skills: list[str] | tuple[str, ...] | set[str]) -> list[str]:
@@ -112,6 +114,27 @@ def _split_requirement_clauses(sentence: str) -> list[str]:
     return clauses
 
 
+def _find_or_groups(text: str) -> list[list[str]]:
+    """Find adjacent skill pairs joined by an explicit ``or`` connector."""
+    matches = _find_skill_matches(text)
+    groups: list[list[str]] = []
+    current: list[str] = []
+    previous_end = -1
+    for canonical, match in matches:
+        separator = text[previous_end:match.start()] if previous_end >= 0 else ""
+        if current and re.fullmatch(r"[\s,]*or[\s,]*", separator, re.IGNORECASE):
+            if canonical not in current:
+                current.append(canonical)
+        else:
+            if len(current) > 1:
+                groups.append(current)
+            current = [canonical]
+        previous_end = match.end()
+    if len(current) > 1:
+        groups.append(current)
+    return groups
+
+
 def extract_skills(text: str) -> list[str]:
     """Extract known skills using word-aware aliases."""
     found = {canonical for canonical, _ in _find_skill_matches(text)}
@@ -145,24 +168,29 @@ _REQUIRED_CONTEXT = re.compile(
     re.IGNORECASE,
 )
 _NOT_REQUIRED_CONTEXT = re.compile(
-    r"\b(?:not\s+(?:a\s+)?(?:required|requirement|mandatory|needed|necessary|must)|"
+    r"\b(?:not\s+(?:a\s+)?(?:(?:strict|hard|formal)\s+)?"
+    r"(?:required|requirement|mandatory|needed|necessary|must)|"
     r"(?:isn't|aren't|wasn't|weren't)\s+(?:a\s+)?"
     r"(?:required|requirement|mandatory|needed|necessary|must)|"
     r"(?:doesn't|don't|does\s+not|do\s+not)\s+require|"
-    r"no\s+(?:requirement|need)\s+for|unnecessary)\b",
+    r"no\s+(?:requirement|need)\s+(?:for|to\s+(?:know|use|have))|"
+    r"unnecessary)\b",
     re.IGNORECASE,
 )
 
 
 def extract_job_requirements(job_description: str) -> SkillRequirements:
-    """Extract JD skills, treating clearly preferred skills separately.
+    """Extract direct and alternative JD skills, keeping preferred skills separate.
 
     A skill defaults to required when the job description does not explicitly
     describe it as preferred. This keeps the coverage denominator visible and
-    deterministic while avoiding invented skill requirements.
+    deterministic while avoiding invented skill requirements. Skill groups
+    joined directly by "or" count as one alternative requirement.
     """
     required: set[str] = set()
     preferred: set[str] = set()
+    required_alternatives: set[tuple[str, ...]] = set()
+    preferred_alternatives: set[tuple[str, ...]] = set()
     text = job_description or ""
 
     section_is_preferred = False
@@ -187,7 +215,11 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
             elif line_has_required and not line_has_preferred:
                 section_is_preferred = False
 
+            alternative_groups = _find_or_groups(line)
+            alternative_members = {skill for group in alternative_groups for skill in group}
             for canonical, _ in _find_skill_matches(line):
+                if canonical in alternative_members:
+                    continue
                 if line_not_required:
                     if line_has_preferred:
                         preferred.add(canonical)
@@ -199,16 +231,50 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
                 else:
                     required.add(canonical)
 
+            if line_not_required:
+                if line_has_preferred:
+                    preferred_alternatives.update(tuple(group) for group in alternative_groups)
+                continue
+            if line_has_required and not line_has_preferred:
+                required_alternatives.update(tuple(group) for group in alternative_groups)
+            elif line_has_preferred or section_is_preferred:
+                preferred_alternatives.update(tuple(group) for group in alternative_groups)
+            else:
+                required_alternatives.update(tuple(group) for group in alternative_groups)
+
     # If a skill appears in both contexts, the explicit required mention wins.
     preferred -= required
+    required_alternative_members = {
+        skill for group in required_alternatives for skill in group
+    }
+    required_alternatives = {
+        group for group in required_alternatives if not (set(group) & required)
+    }
+    preferred_alternatives = {
+        group
+        for group in preferred_alternatives
+        if not (set(group) & (required | required_alternative_members))
+    }
+    required_alternative_members = {
+        skill for group in required_alternatives for skill in group
+    }
+    preferred -= required_alternative_members
     return SkillRequirements(
         required=sorted(required, key=str.casefold),
         preferred=sorted(preferred, key=str.casefold),
+        required_alternatives=sorted(
+            (sorted(group, key=str.casefold) for group in required_alternatives),
+            key=lambda group: tuple(skill.casefold() for skill in group),
+        ),
+        preferred_alternatives=sorted(
+            (sorted(group, key=str.casefold) for group in preferred_alternatives),
+            key=lambda group: tuple(skill.casefold() for skill in group),
+        ),
     )
 
 
 def skill_gap_analysis(resume_skills: list[str], job_description: str) -> dict[str, object]:
-    """Compare skills required or preferred by a job with extracted resume skills."""
+    """Compare direct and alternative job requirements with resume skills."""
     resume_set = set(canonicalize_skills(resume_skills))
     requirements = extract_job_requirements(job_description)
     required_set = set(requirements.required)
@@ -217,24 +283,50 @@ def skill_gap_analysis(resume_skills: list[str], job_description: str) -> dict[s
     missing_required = sorted(required_set - resume_set, key=str.casefold)
     matched_preferred = sorted(resume_set & preferred_set, key=str.casefold)
     missing_preferred = sorted(preferred_set - resume_set, key=str.casefold)
+    matched_required_alternatives = [
+        {"options": group, "matched": sorted(resume_set & set(group), key=str.casefold)}
+        for group in requirements.required_alternatives
+        if resume_set & set(group)
+    ]
+    missing_required_alternatives = [
+        group for group in requirements.required_alternatives if not (resume_set & set(group))
+    ]
+    matched_preferred_alternatives = [
+        {"options": group, "matched": sorted(resume_set & set(group), key=str.casefold)}
+        for group in requirements.preferred_alternatives
+        if resume_set & set(group)
+    ]
+    missing_preferred_alternatives = [
+        group for group in requirements.preferred_alternatives if not (resume_set & set(group))
+    ]
+    required_units = len(required_set) + len(requirements.required_alternatives)
+    preferred_units = len(preferred_set) + len(requirements.preferred_alternatives)
+    matched_required_units = len(matched_required) + len(matched_required_alternatives)
+    matched_preferred_units = len(matched_preferred) + len(matched_preferred_alternatives)
     coverage = (
-        round(100 * len(matched_required) / len(required_set), 2)
-        if required_set
+        round(100 * matched_required_units / required_units, 2)
+        if required_units
         else None
     )
     preferred_coverage = (
-        round(100 * len(matched_preferred) / len(preferred_set), 2)
-        if preferred_set
+        round(100 * matched_preferred_units / preferred_units, 2)
+        if preferred_units
         else None
     )
     return {
         "resume_skills": canonicalize_skills(resume_skills),
         "required_skills": requirements.required,
         "preferred_skills": requirements.preferred,
+        "required_alternatives": requirements.required_alternatives,
+        "preferred_alternatives": requirements.preferred_alternatives,
         "matched_required": matched_required,
         "missing_required": missing_required,
+        "matched_required_alternatives": matched_required_alternatives,
+        "missing_required_alternatives": missing_required_alternatives,
         "matched_preferred": matched_preferred,
         "missing_preferred": missing_preferred,
+        "matched_preferred_alternatives": matched_preferred_alternatives,
+        "missing_preferred_alternatives": missing_preferred_alternatives,
         "required_coverage": coverage,
         "preferred_coverage": preferred_coverage,
     }

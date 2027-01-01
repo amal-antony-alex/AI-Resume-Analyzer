@@ -60,8 +60,14 @@ def test_skill_analysis_export_excludes_experimental_classifier_predictions():
     skill_result = {
         "matched_required": ["Python"],
         "missing_required": ["SQL"],
+        "matched_required_alternatives": [
+            {"options": ["JavaScript", "TypeScript"], "matched": ["TypeScript"]}
+        ],
+        "missing_required_alternatives": [],
         "matched_preferred": [],
         "missing_preferred": ["AWS"],
+        "matched_preferred_alternatives": [],
+        "missing_preferred_alternatives": [],
         "required_coverage": 50.0,
         "preferred_coverage": 0.0,
     }
@@ -72,5 +78,8 @@ def test_skill_analysis_export_excludes_experimental_classifier_predictions():
 
     assert result["resume_skills"] == ["Python"]
     assert result["text_overlap_indicator"] == 42.0
+    assert result["required_alternatives_found"] == [
+        "JavaScript or TypeScript (matched: TypeScript)"
+    ]
     assert "predicted_role" not in result
     assert "predicted_experience" not in result

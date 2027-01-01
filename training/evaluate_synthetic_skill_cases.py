@@ -7,7 +7,10 @@ import json
 from pathlib import Path
 
 from skills import canonicalize_skills, extract_job_requirements, extract_skills
-from training.evaluate_skill_benchmark import score_skill_sets
+from training.evaluate_skill_benchmark import (
+    score_requirement_classification,
+    score_skill_sets,
+)
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_CASES_PATH = PROJECT_DIR / "data" / "synthetic_skill_cases.json"
@@ -50,9 +53,15 @@ def evaluate_synthetic_cases(cases_path: Path = DEFAULT_CASES_PATH) -> dict[str,
         predicted_resume.append(extract_skills(case["resume_text"]))
         requirements = extract_job_requirements(case["job_description"])
         gold_required.append(canonicalize_skills(case["gold_required_jd_skills"]))
-        predicted_required.append(requirements.required)
+        predicted_required.append(
+            requirements.required
+            + [skill for group in requirements.required_alternatives for skill in group]
+        )
         gold_preferred.append(canonicalize_skills(case["gold_preferred_jd_skills"]))
-        predicted_preferred.append(requirements.preferred)
+        predicted_preferred.append(
+            requirements.preferred
+            + [skill for group in requirements.preferred_alternatives for skill in group]
+        )
 
     return {
         "evaluation_scope": "Hand-authored synthetic regression cases only. Not a real-document accuracy estimate.",
@@ -60,6 +69,9 @@ def evaluate_synthetic_cases(cases_path: Path = DEFAULT_CASES_PATH) -> dict[str,
         "resume_skill_extraction": score_skill_sets(gold_resume, predicted_resume),
         "required_job_skills": score_skill_sets(gold_required, predicted_required),
         "preferred_job_skills": score_skill_sets(gold_preferred, predicted_preferred),
+        "requirement_classification": score_requirement_classification(
+            gold_required, gold_preferred, predicted_required, predicted_preferred
+        ),
     }
 
 

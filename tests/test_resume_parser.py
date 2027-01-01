@@ -36,6 +36,16 @@ def test_name_is_not_guessed_from_section_heading_or_empty_text():
     assert empty.skills == []
 
 
+def test_name_parser_supports_unicode_letters_and_name_particles():
+    data = parse_resume_text(
+        "Curriculum Vitae\nZoë D’Arcy de Silva\nzoe@example.com\nPython"
+    )
+    assert data.name == "Zoë D’Arcy de Silva"
+    assert data.email == "zoe@example.com"
+    decomposed = parse_resume_text("Zoe\u0308 D'Arcy de Silva\nzoe@example.com")
+    assert decomposed.name == "Zoë D'Arcy de Silva"
+
+
 def test_pdf_extraction_runs_in_isolated_worker_with_timeout(monkeypatch):
     calls = []
 

@@ -91,8 +91,24 @@ def build_skill_analysis_export(
             text_overlap_indicator=text_overlap,
             required_skills_found=skill_result["matched_required"],
             required_skills_not_found=skill_result["missing_required"],
+            required_alternatives_found=[
+                f"{' or '.join(group['options'])} (matched: {', '.join(group['matched'])})"
+                for group in skill_result.get("matched_required_alternatives", [])
+            ],
+            required_alternatives_not_found=[
+                " or ".join(group)
+                for group in skill_result.get("missing_required_alternatives", [])
+            ],
             preferred_skills_found=skill_result["matched_preferred"],
             preferred_skills_not_found=skill_result["missing_preferred"],
+            preferred_alternatives_found=[
+                f"{' or '.join(group['options'])} (matched: {', '.join(group['matched'])})"
+                for group in skill_result.get("matched_preferred_alternatives", [])
+            ],
+            preferred_alternatives_not_found=[
+                " or ".join(group)
+                for group in skill_result.get("missing_preferred_alternatives", [])
+            ],
             required_skill_coverage=skill_result["required_coverage"],
             preferred_skill_coverage=skill_result["preferred_coverage"],
         )

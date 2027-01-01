@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
@@ -17,7 +18,7 @@ PDF_EXTRACTION_TIMEOUT_SECONDS = 10
 NOT_FOUND = "Not confidently identified"
 _EMAIL_PATTERN = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 _NAME_PATTERN = re.compile(
-    r"^[A-Z][A-Z.'’\-]*(?:\s+[A-Z][A-Z.'’\-]*){1,4}$", re.IGNORECASE
+    r"^[^\W\d_](?:[^\W\d_]|[.'’\-])*(?:\s+[^\W\d_](?:[^\W\d_]|[.'’\-])*){1,4}$"
 )
 _NON_NAME_HEADINGS = {
     "resume", "curriculum vitae", "cv", "professional profile", "profile",
@@ -96,7 +97,11 @@ def extract_resume_text(source: str | BinaryIO) -> str:
 
 
 def _find_name(text: str) -> str:
-    for line in (line.strip() for line in text.splitlines() if line.strip()):
+    for line in (
+        unicodedata.normalize("NFC", line.strip())
+        for line in text.splitlines()
+        if line.strip()
+    ):
         if len(line) > 80 or "@" in line or "http" in line.casefold():
             continue
         if line.casefold().strip(" :-") in _NON_NAME_HEADINGS:

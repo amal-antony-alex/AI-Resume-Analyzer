@@ -1,0 +1,30 @@
+# Implementation roadmap
+
+This roadmap consolidates the project improvements and release gates. Synthetic checks are useful for regression testing, but they do not establish real-resume accuracy or candidate benefit.
+
+## Completed in the current local worktree
+
+- PDF extraction has a 10 MB input limit, a 20-page limit, and a 10-second worker timeout. The parser security review documents that these controls do not provide an operating-system sandbox or memory quota.
+- Resume name parsing supports Unicode letters and normalizes decomposed text to NFC. Synthetic parser tests cover accented names.
+- Skill extraction has 30 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It also handles explicit skill groups joined by “or” as one coverage requirement.
+- The required/preferred parser has regression tests for negation phrases including “no need to know” and “not a strict requirement.” More complex alternatives such as “one of Python, JavaScript, or Java” remain outside the supported syntax.
+- The experience classifier is hidden from candidates because its held-out-template accuracy was 5.5%, below the 28.6% majority-class baseline. The role prediction remains opt-in and experimental. Its 100% synthetic stress score reflects the generated dataset’s disjoint skill vocabularies and is not a real-world estimate.
+- The source code has an MIT license. README notes that media, model artifacts, and project documents may have separate rights.
+- Streamlit hosting and privacy terms are reviewed in [the Community Cloud review](streamlit-community-cloud-review.md). Upload, session, log, and backup retention details for this app remain unverified.
+- The repository has a copy-ready [notice for existing clones](history-rewrite-notice.md) after the resume-history rewrite.
+
+## Next work in order
+
+1. **Finish local change integration.** The current worktree contains uncommitted changes. The latest successful GitHub Actions run, [run 15](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53136409277), validated commit `559f356` on Python 3.11 and 3.13. The newer local changes still need to reach GitHub before that remote check can validate them.
+2. **Resolve the Pillow finding.** Confirm Pillow 13.1.0 and its fix are published, update the pin, reinstall dependencies, and rerun `pip-audit` across runtime and development requirements. Keep the finding open until the audit output verifies the fixed version and no replacement advisories.
+3. **Reduce PDF parser exposure.** Recheck the documented `pdfminer.six` denial-of-service advisories. Before broad public uploads, either establish an appropriate operating-system sandbox with CPU and memory controls or keep uploads limited to a controlled local or private pilot.
+4. **Set hosting conditions.** Before any real-resume upload, confirm the app’s actual sharing setting and clarify provider retention and User Content terms. Do not make a deletion guarantee based only on the session reset control. See the [hosting review](streamlit-community-cloud-review.md).
+5. **Run labeled skill validation when consented data is available.** The owner has asked to use synthetic examples only for now. When that changes, collect owner-authorized examples, use two independent annotators, adjudicate ambiguous labels, and report aggregate metrics separately from synthetic results. Keep raw documents and consent records out of Git. See the [skill-validation plan](skill-validation-plan.md).
+6. **Reevaluate classifiers on representative held-out data.** Keep role output experimental until per-class results on representative data support stronger claims. Reconsider whether experience prediction helps candidates before restoring it to the main flow. Do not use the synthetic scores as evidence of hiring utility.
+7. **Run candidate feedback sessions later.** The owner asked to leave the study for later. Do not recruit or contact participants without authorization. When resumed, follow the [candidate feedback pilot](user-study-plan.md) and choose local or hosted use only after privacy gates are settled.
+8. **Revisit parsing from observed failures.** Use synthetic or consented examples to find name, email, and skill misses. Add OCR only if scanned resumes are a demonstrated need. Expand evidence excerpts when pilot observations show the current excerpts are insufficient.
+9. **Notify collaborators about old clones.** The notice is prepared, but no message has been sent. The owner can share the copy-ready text in `history-rewrite-notice.md` with collaborators who need to replace old clones.
+
+## Current verification
+
+The current local checks pass with 50 tests, Ruff, compilation, `pip check`, and `git diff --check`. These checks do not replace GitHub Actions on the updated commits or real-data validation.

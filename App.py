@@ -43,7 +43,9 @@ def render_skill_analysis(resume: ResumeData, job_description: str) -> dict[str,
     required = result["required_skills"]
     preferred = result["preferred_skills"]
 
-    if not required and not preferred:
+    required_alternatives = result["required_alternatives"]
+    preferred_alternatives = result["preferred_alternatives"]
+    if not required and not preferred and not required_alternatives and not preferred_alternatives:
         st.info("No skills from the analyzer’s current vocabulary were found in the job description.")
         return result
 
@@ -57,35 +59,81 @@ def render_skill_analysis(resume: ResumeData, job_description: str) -> dict[str,
     left, right = st.columns(2)
     with left:
         st.subheader("Required skills found in resume")
-        st.write(result["matched_required"] or "None detected")
+        found_required_alternatives = [
+            f"One of {' or '.join(group['options'])} (matched: {', '.join(group['matched'])})"
+            for group in result["matched_required_alternatives"]
+        ]
+        st.write(result["matched_required"] + found_required_alternatives or "None detected")
         st.subheader("Required skills not found")
-        st.write(result["missing_required"] or "None")
+        missing_required_alternatives = [
+            f"One of {' or '.join(group)}" for group in result["missing_required_alternatives"]
+        ]
+        st.write(result["missing_required"] + missing_required_alternatives or "None")
     with right:
         st.subheader("Preferred skills found in resume")
-        st.write(result["matched_preferred"] or "None detected")
+        found_preferred_alternatives = [
+            f"One of {' or '.join(group['options'])} (matched: {', '.join(group['matched'])})"
+            for group in result["matched_preferred_alternatives"]
+        ]
+        st.write(result["matched_preferred"] + found_preferred_alternatives or "None detected")
         st.subheader("Preferred skills not found")
-        st.write(result["missing_preferred"] or "None")
+        missing_preferred_alternatives = [
+            f"One of {' or '.join(group)}" for group in result["missing_preferred_alternatives"]
+        ]
+        st.write(result["missing_preferred"] + missing_preferred_alternatives or "None")
 
     st.caption(
         "Skill matches use a maintained phrase list. A missing item means the phrase was "
         "not detected in extracted resume text, not that you lack the skill. Job skills "
-        "are treated as required unless the description clearly calls them preferred."
+        "are treated as required unless the description clearly calls them preferred. "
+        "Explicit skill groups joined by ‘or’ are counted as one alternative requirement."
     )
-    found_skills = result["matched_required"] + result["matched_preferred"]
+    found_skills = list(
+        dict.fromkeys(
+            result["matched_required"]
+            + result["matched_preferred"]
+            + [
+                skill
+                for group in result["matched_required_alternatives"]
+                + result["matched_preferred_alternatives"]
+                for skill in group["matched"]
+            ]
+        )
+    )
     if found_skills:
         evidence_rows = [
             {"Detected skill": skill, "Resume text evidence": resume.skill_evidence.get(skill, "Phrase detected")}
             for skill in found_skills
         ]
-        st.dataframe(pd.DataFrame(evidence_rows), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(evidence_rows), hide_index=True, width="stretch")
     chart_rows = [
-        {"Group": "Required", "Status": "Found", "Count": len(result["matched_required"])},
-        {"Group": "Required", "Status": "Not found", "Count": len(result["missing_required"])},
-        {"Group": "Preferred", "Status": "Found", "Count": len(result["matched_preferred"])},
-        {"Group": "Preferred", "Status": "Not found", "Count": len(result["missing_preferred"])},
+        {
+            "Group": "Required",
+            "Status": "Found",
+            "Count": len(result["matched_required"])
+            + len(result["matched_required_alternatives"]),
+        },
+        {
+            "Group": "Required",
+            "Status": "Not found",
+            "Count": len(result["missing_required"])
+            + len(result["missing_required_alternatives"]),
+        },
+        {
+            "Group": "Preferred",
+            "Status": "Found",
+            "Count": len(result["matched_preferred"])
+            + len(result["matched_preferred_alternatives"]),
+        },
+        {
+            "Group": "Preferred",
+            "Status": "Not found",
+            "Count": len(result["missing_preferred"])
+            + len(result["missing_preferred_alternatives"]),
+        },
     ]
     chart = px.bar(pd.DataFrame(chart_rows), x="Group", y="Count", color="Status", barmode="group")
-    st.plotly_chart(chart, use_container_width=True)
+    st.plotly_chart(chart, width="stretch")
     return result
 
 

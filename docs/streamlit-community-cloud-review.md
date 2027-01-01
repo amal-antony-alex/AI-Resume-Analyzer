@@ -6,6 +6,7 @@ Reviewed on January 1, 2027. Recheck the linked policies before any public launc
 
 - Community Cloud runs the app on provider-managed infrastructure. Streamlit describes app deletion as deleting app source and files copied or created in the app environment, while retaining an application-coordinate record until account deletion.
 - Community Cloud's sharing controls can make an app public or private. Public apps can be indexed by search engines.
+- Invited viewers are identified by email in analytics. The sharing documentation says viewers can also receive analytics access for public apps in the workspace, so inviting study participants has a broader visibility consequence than access to one app alone.
 - Files generated while an app runs are not guaranteed to persist across sessions.
 - Streamlit directs users to Snowflake's Privacy Notice for its privacy policy.
 - Streamlit's Terms of Use state that users must be at least 18 to use Streamlit Services. They also say that Community Cloud processing of personal information is limited to personal, non-commercial purposes and that sensitive personal information must not be processed there.

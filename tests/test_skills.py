@@ -38,6 +38,41 @@ def test_missing_required_skill_uses_job_description_denominator():
     assert result["required_coverage"] == 33.33
 
 
+def test_explicit_or_alternatives_count_as_one_requirement_unit():
+    result = skill_gap_analysis(
+        ["TypeScript"],
+        "JavaScript or TypeScript is required.",
+    )
+    assert result["required_skills"] == []
+    assert result["required_alternatives"] == [["JavaScript", "TypeScript"]]
+    assert result["matched_required_alternatives"] == [
+        {"options": ["JavaScript", "TypeScript"], "matched": ["TypeScript"]}
+    ]
+    assert result["missing_required_alternatives"] == []
+    assert result["required_coverage"] == 100.0
+
+
+def test_unmatched_or_alternatives_are_one_missing_requirement():
+    result = skill_gap_analysis([], "JavaScript or TypeScript is required.")
+    assert result["missing_required_alternatives"] == [["JavaScript", "TypeScript"]]
+    assert result["required_coverage"] == 0.0
+
+
+def test_preferred_or_alternatives_use_the_preferred_coverage_group():
+    result = skill_gap_analysis(["JavaScript"], "Python or JavaScript is a plus.")
+    assert result["preferred_alternatives"] == [["JavaScript", "Python"]]
+    assert result["preferred_coverage"] == 100.0
+
+
+def test_chained_or_alternatives_form_one_requirement_group():
+    result = skill_gap_analysis(
+        ["Kotlin"],
+        "JavaScript or TypeScript or Kotlin is required.",
+    )
+    assert result["required_alternatives"] == [["JavaScript", "Kotlin", "TypeScript"]]
+    assert result["required_coverage"] == 100.0
+
+
 def test_empty_job_description_has_no_coverage_score():
     result = skill_gap_analysis(["Python"], "")
     assert result["required_skills"] == []
@@ -104,6 +139,14 @@ def test_desirable_marks_a_skill_as_preferred():
 def test_common_negated_requirement_phrases_are_excluded():
     requirements = extract_job_requirements(
         "Python isn't required. Java is not a must. No need for AWS."
+    )
+    assert requirements.required == []
+    assert requirements.preferred == []
+
+
+def test_no_need_and_not_strict_requirement_phrases_are_excluded():
+    requirements = extract_job_requirements(
+        "No need to know Python. No need to use AWS. Java is not a strict requirement."
     )
     assert requirements.required == []
     assert requirements.preferred == []

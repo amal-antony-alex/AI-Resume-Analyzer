@@ -4,7 +4,9 @@
 
 The checked-in tests use synthetic text and phrase-level cases. They verify aliases, preferred-section handling, word boundaries, and required-skill coverage. They do not establish recall or precision on real resumes or job descriptions. No real-resume benchmark is currently checked into this repository.
 
-`data/synthetic_skill_cases.json` contains 15 hand-authored resume and job-description cases. Run `python -m training.evaluate_synthetic_skill_cases` to produce aggregate micro and macro precision, recall, and F1 for resume extraction and required/preferred job skills. The current cases score 1.0 on each metric. This means the implementation matches these deliberately selected regression cases. It is not a representative sample and does not estimate real-document accuracy.
+The requirement model represents adjacent skill groups joined by “or” as one-of groups, so any detected option satisfies one coverage item. It does not yet model more complex alternative lists such as “one of Python, JavaScript, or Java.” Future labeled evaluations should include alternative phrasing so this limitation can be measured.
+
+`data/synthetic_skill_cases.json` contains 30 hand-authored resume and job-description cases, including alias and boundary checks, section headings, preference cues, negation, alternative groups, and conflicting classifications for the same skill. Run `python -m training.evaluate_synthetic_skill_cases` to produce aggregate micro and macro precision, recall, and F1 for resume extraction and required/preferred job skills, plus required/preferred classification confusion counts and macro F1. Missing skill predictions are counted as `not_extracted` in the classification confusion report. The current cases score 1.0 on each metric. This means the implementation matches these deliberately selected regression cases. It is not a representative sample and does not estimate real-document accuracy.
 
 ## Pilot data and consent
 
@@ -26,7 +28,7 @@ Start with a small qualitative pilot of roughly 20–30 resume/job-description p
 ## Metrics and split
 
 - Report micro and macro precision, recall, and F1 for resume-skill extraction and job-description-skill extraction.
-- Report required/preferred classification confusion counts and macro F1 on mentions whose category was adjudicated.
+- Report required/preferred classification confusion counts and macro F1 on mentions whose category was adjudicated. Count missed mentions as `not_extracted` and report false-positive skill mentions in the separate required/preferred set metrics.
 - Keep the per-case counts for error analysis and publish only aggregate metrics.
 - Group any train/evaluation split by person or source. Never split pages or paraphrases from the same resume across both groups.
 - Include annotation agreement and the number of excluded or ambiguous cases.

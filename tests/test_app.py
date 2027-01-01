@@ -68,3 +68,20 @@ def test_experimental_classifier_ui_only_shows_job_role_prediction():
 
     assert not app.exception
     assert [metric.label for metric in app.metric] == ["Experimental job-role category"]
+
+
+def test_skill_analysis_treats_explicit_or_pair_as_one_requirement():
+    app = AppTest.from_file(APP_PATH, default_timeout=30).run()
+    app.text_area[0].set_value("JavaScript or TypeScript accepted.").run()
+    app.file_uploader[0].upload(
+        "synthetic-resume.pdf",
+        _synthetic_pdf("Taylor Example taylor@example.com TypeScript"),
+        "application/pdf",
+    ).run()
+
+    assert not app.exception
+    required_coverage = next(
+        metric for metric in app.metric if metric.label == "Required skill coverage"
+    )
+    assert required_coverage.value == "100.0%"
+    assert any("counted as one alternative requirement" in item.value for item in app.caption)
