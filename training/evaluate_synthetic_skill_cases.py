@@ -9,7 +9,6 @@ from pathlib import Path
 from skills import canonicalize_skills, extract_job_requirements, extract_skills
 from training.evaluate_skill_benchmark import score_skill_sets
 
-
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_CASES_PATH = PROJECT_DIR / "data" / "synthetic_skill_cases.json"
 LABEL_FIELDS = (
@@ -40,7 +39,7 @@ def evaluate_synthetic_cases(cases_path: Path = DEFAULT_CASES_PATH) -> dict[str,
         if not isinstance(case, dict) or not {"resume_text", "job_description", *LABEL_FIELDS} <= set(case):
             raise ValueError("Every synthetic case must include resume, job description, and gold labels")
         if not isinstance(case["resume_text"], str) or not isinstance(case["job_description"], str):
-            raise ValueError("Synthetic resume text and job descriptions must be strings")
+            raise TypeError("Synthetic resume text and job descriptions must be strings")
         if any(
             not isinstance(case[field], list)
             or not all(isinstance(label, str) for label in case[field])

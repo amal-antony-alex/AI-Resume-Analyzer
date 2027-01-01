@@ -18,7 +18,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 
-
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DATASET_PATH = PROJECT_DIR / "data" / "resume_dataset.csv"
 MODEL_DIR = PROJECT_DIR / "models"
@@ -46,7 +45,7 @@ def _evaluate_target(texts: pd.Series, labels: pd.Series, max_features: int) -> 
     baseline_predictions = baseline.predict(test_vectors)
 
     metrics = {
-        "test_rows": int(len(test_labels)),
+        "test_rows": len(test_labels),
         "classification_report": classification_report(
             test_labels, predictions, output_dict=True, zero_division=0
         ),
@@ -86,7 +85,7 @@ def train_and_evaluate() -> dict:
         "evaluation_scope": "Synthetic template data only. Metrics are not evidence of real-resume performance.",
         "dataset_path": "data/resume_dataset.csv",
         "dataset_sha256": dataset_hash,
-        "dataset_rows": int(len(dataset)),
+        "dataset_rows": len(dataset),
         "dataset_unique_texts": int(dataset["resume_text"].nunique()),
         "dataset_generation": {
             "script": "training/generate_dataset.py",

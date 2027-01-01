@@ -7,7 +7,7 @@ An educational Streamlit prototype that extracts text from a resume PDF, compare
 - The classifiers were trained on 255 generated template examples. Their reported holdout metrics describe only that synthetic dataset and do not establish real-resume performance.
 - The TF-IDF value is a text-overlap indicator. It is not an ATS, qualification, hiring, or job-fit score.
 - Skill comparison uses the vocabulary in `skills.py`. A skill marked not found may be present in different wording or omitted by PDF text extraction.
-- Scanned/image-only PDFs are unsupported. The parser examines up to 20 pages and accepts PDFs up to 10 MB.
+- Scanned/image-only PDFs are unsupported. The parser examines up to 20 pages, accepts PDFs up to 10 MB, and stops extraction after 10 seconds.
 - This project is a portfolio and learning prototype, not a hiring or career decision tool.
 
 ## Features
@@ -43,7 +43,7 @@ Run the tests and lint check:
 
 ```powershell
 python -m pytest
-python -m ruff check App.py resume_parser.py resume_analysis.py skills.py training tests
+python -m ruff check App.py resume_parser.py resume_parser_worker.py resume_analysis.py skills.py training tests
 ```
 
 Run the hand-authored synthetic skill-analysis suite and print aggregate metrics:
@@ -81,6 +81,8 @@ See the [notice for existing clones](docs/history-rewrite-notice.md) before cont
 ## Development
 
 The `.devcontainer` uses the same pinned requirements and keeps Streamlit's standard CORS and XSRF protections enabled. Automated checks run through GitHub Actions on Python 3.11 and 3.13.
+
+See the [PDF parser security review](docs/pdf-parser-security.md) for the dependency update, extraction timeout, and residual upstream denial-of-service advisories.
 
 ## Project media
 

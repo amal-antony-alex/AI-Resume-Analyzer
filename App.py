@@ -17,11 +17,17 @@ from resume_analysis import (
     predict_resume,
     text_overlap_score,
 )
-from resume_parser import MAX_PDF_PAGES, ResumeData, parse_resume
+from resume_parser import (
+    MAX_PDF_BYTES,
+    MAX_PDF_PAGES,
+    PDFExtractionTimeoutError,
+    ResumeData,
+    parse_resume,
+)
 from skills import skill_gap_analysis
 
 APP_DIR = Path(__file__).resolve().parent
-MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_UPLOAD_BYTES = MAX_PDF_BYTES
 
 st.set_page_config(page_title="AI Resume Analyzer", layout="wide")
 
@@ -150,7 +156,10 @@ def run() -> None:
         return
     try:
         resume = parse_resume(io.BytesIO(pdf_bytes))
-    except Exception:
+    except PDFExtractionTimeoutError:
+        st.error("PDF text extraction took too long and was stopped. Try a smaller or simpler PDF.")
+        return
+    except Exception:  # noqa: BLE001 - display a safe message for parser-library failures.
         st.error("The PDF could not be read. It may be damaged, password-protected, or unsupported.")
         return
 
@@ -176,7 +185,7 @@ def run() -> None:
             prediction = predict_resume(resume.text, get_models())
         except ModelLoadError as exc:
             st.error(str(exc))
-        except Exception:
+        except Exception:  # noqa: BLE001 - keep experimental model errors out of the UI.
             st.error("The experimental classifiers could not analyze this resume.")
         else:
             role_col, experience_col = st.columns(2)

@@ -12,7 +12,6 @@ from sklearn.preprocessing import MultiLabelBinarizer
 
 from skills import canonicalize_skills, extract_job_requirements, extract_skills
 
-
 REQUIRED_COLUMNS = {
     "case_id",
     "consent_confirmed",
@@ -94,7 +93,7 @@ def evaluate_benchmark(csv_path: Path) -> dict[str, object]:
         predicted_preferred.append(requirements.preferred)
 
     return {
-        "benchmark_cases": int(len(frame)),
+        "benchmark_cases": len(frame),
         "privacy_scope": "Aggregate skill metrics only. No resume or job-description text is included.",
         "resume_skill_extraction": score_skill_sets(gold_resume, predicted_resume),
         "required_job_skills": score_skill_sets(gold_required, predicted_required),

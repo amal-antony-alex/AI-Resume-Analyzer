@@ -1,9 +1,18 @@
+import subprocess
 from io import BytesIO
 
-import resume_parser
 import pytest
-from pdfminer.pdfparser import PDFSyntaxError
-from resume_parser import NOT_FOUND, parse_resume, parse_resume_text
+
+import resume_parser
+from resume_parser import (
+    MAX_PDF_BYTES,
+    NOT_FOUND,
+    PDF_EXTRACTION_TIMEOUT_SECONDS,
+    PDFExtractionError,
+    PDFExtractionTimeoutError,
+    parse_resume,
+    parse_resume_text,
+)
 
 
 def test_text_parser_extracts_name_email_and_skills():
@@ -27,19 +36,39 @@ def test_name_is_not_guessed_from_section_heading_or_empty_text():
     assert empty.skills == []
 
 
-def test_pdf_text_is_extracted_once(monkeypatch):
+def test_pdf_extraction_runs_in_isolated_worker_with_timeout(monkeypatch):
     calls = []
 
-    def fake_extract(source, maxpages):
-        calls.append((source, maxpages))
-        return "Taylor Example\ntaylor@example.com\nPython"
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        return subprocess.CompletedProcess(command, 0, b"Taylor Example\nPython", b"")
 
-    monkeypatch.setattr(resume_parser, "extract_text", fake_extract)
-    result = parse_resume(BytesIO(b"synthetic-pdf-bytes"))
+    monkeypatch.setattr(resume_parser.subprocess, "run", fake_run)
+    result = resume_parser.extract_resume_text(BytesIO(b"synthetic-pdf-bytes"))
+
+    assert result == "Taylor Example\nPython"
     assert len(calls) == 1
-    assert calls[0][1] == resume_parser.MAX_PDF_PAGES
-    assert result.name == "Taylor Example"
-    assert result.skills == ["Python"]
+    assert calls[0][0][1:] == ["-m", "resume_parser_worker"]
+    assert calls[0][1]["timeout"] == PDF_EXTRACTION_TIMEOUT_SECONDS
+    assert calls[0][1]["input"] == b"synthetic-pdf-bytes"
+
+
+def test_oversized_pdf_is_rejected_before_worker_start(monkeypatch):
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("worker should not run for an oversized PDF")
+
+    monkeypatch.setattr(resume_parser.subprocess, "run", fail_if_called)
+    with pytest.raises(PDFExtractionError, match="10 MB"):
+        resume_parser.extract_resume_text(BytesIO(b"x" * (MAX_PDF_BYTES + 1)))
+
+
+def test_pdf_worker_timeout_is_reported(monkeypatch):
+    def time_out(*args, **kwargs):
+        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
+
+    monkeypatch.setattr(resume_parser.subprocess, "run", time_out)
+    with pytest.raises(PDFExtractionTimeoutError, match="time limit"):
+        resume_parser.extract_resume_text(BytesIO(b"synthetic-pdf-bytes"))
 
 
 def _one_page_pdf(text: str) -> bytes:
@@ -90,5 +119,5 @@ def test_textless_pdf_returns_empty_text_for_unsupported_scanned_pdf_message():
 
 
 def test_malformed_pdf_raises_a_pdf_parser_error():
-    with pytest.raises(PDFSyntaxError):
+    with pytest.raises(PDFExtractionError, match="damaged"):
         parse_resume(BytesIO(b"not a PDF"))

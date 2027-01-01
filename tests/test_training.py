@@ -1,10 +1,10 @@
 import pandas as pd
 import pytest
 
-from training.generate_dataset import generate_dataset
+import training.train_models as training
 from training.evaluate_skill_benchmark import evaluate_benchmark
 from training.evaluate_synthetic_skill_cases import evaluate_synthetic_cases
-import training.train_models as training
+from training.generate_dataset import generate_dataset
 from training.train_models import _evaluate_target
 
 

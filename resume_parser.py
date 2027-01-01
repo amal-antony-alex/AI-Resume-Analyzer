@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import BinaryIO
-
-from pdfminer.high_level import extract_text
 
 from skills import extract_skill_evidence, extract_skills
 
-
 MAX_PDF_PAGES = 20
+MAX_PDF_BYTES = 10 * 1024 * 1024
+PDF_EXTRACTION_TIMEOUT_SECONDS = 10
 NOT_FOUND = "Not confidently identified"
 _EMAIL_PATTERN = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 _NAME_PATTERN = re.compile(
@@ -38,9 +40,59 @@ class ResumeData:
     skill_evidence: dict[str, str]
 
 
+class PDFExtractionError(RuntimeError):
+    """Raised when PDF extraction fails or its input is rejected."""
+
+
+class PDFExtractionTimeoutError(PDFExtractionError):
+    """Raised when the isolated PDF parser exceeds its time limit."""
+
+
+def _read_bounded(source: BinaryIO) -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while total <= MAX_PDF_BYTES:
+        chunk = source.read(min(64 * 1024, MAX_PDF_BYTES + 1 - total))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        total += len(chunk)
+    if total > MAX_PDF_BYTES:
+        raise PDFExtractionError("PDF exceeds the 10 MB processing limit.")
+    return b"".join(chunks)
+
+
 def extract_resume_text(source: str | BinaryIO) -> str:
-    """Extract at most the first 20 pages from a PDF path or binary stream."""
-    return extract_text(source, maxpages=MAX_PDF_PAGES).strip()
+    """Extract PDF text in a child process with strict size and time limits."""
+    if isinstance(source, str):
+        with open(source, "rb") as pdf_file:
+            pdf_bytes = _read_bounded(pdf_file)
+    else:
+        pdf_bytes = _read_bounded(source)
+
+    worker_directory = Path(__file__).resolve().parent
+    try:
+        completed = subprocess.run(
+            [sys.executable, "-m", "resume_parser_worker"],
+            input=pdf_bytes,
+            capture_output=True,
+            cwd=worker_directory,
+            timeout=PDF_EXTRACTION_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise PDFExtractionTimeoutError(
+            f"PDF extraction exceeded the {PDF_EXTRACTION_TIMEOUT_SECONDS}-second time limit."
+        ) from exc
+    except OSError as exc:
+        raise PDFExtractionError("The isolated PDF parser could not be started.") from exc
+
+    if completed.returncode != 0:
+        raise PDFExtractionError("The PDF is damaged, password-protected, or unsupported.")
+    try:
+        return completed.stdout.decode("utf-8").strip()
+    except UnicodeDecodeError as exc:
+        raise PDFExtractionError("The PDF parser returned invalid text output.") from exc
 
 
 def _find_name(text: str) -> str:

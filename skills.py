@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-
 SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Adobe XD": ("Adobe XD",),
     "Android": ("Android",),
@@ -183,9 +182,7 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
                     continue
                 if line_has_required and not line_has_preferred:
                     required.add(canonical)
-                elif line_has_preferred:
-                    preferred.add(canonical)
-                elif section_is_preferred:
+                elif line_has_preferred or section_is_preferred:
                     preferred.add(canonical)
                 else:
                     required.add(canonical)

@@ -18,5 +18,5 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
-      - run: python -m ruff check App.py resume_parser.py resume_analysis.py skills.py training tests
-      - run: python -m compileall -q App.py resume_parser.py resume_analysis.py skills.py training tests
+      - run: python -m ruff check App.py resume_parser.py resume_parser_worker.py resume_analysis.py skills.py training tests
+      - run: python -m compileall -q App.py resume_parser.py resume_parser_worker.py resume_analysis.py skills.py training tests
