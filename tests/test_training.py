@@ -1,6 +1,8 @@
 import pandas as pd
+import pytest
 
 from training.generate_dataset import generate_dataset
+from training.evaluate_skill_benchmark import evaluate_benchmark
 import training.train_models as training
 from training.train_models import _evaluate_target
 
@@ -50,3 +52,39 @@ def test_training_writes_reproducible_artifacts_and_evaluation_report(tmp_path, 
     assert (model_dir / "evaluation.json").is_file()
     assert (model_dir / "job_role_model.pkl").is_file()
     assert (model_dir / "experience_model.pkl").is_file()
+
+
+def test_private_skill_benchmark_outputs_aggregate_metrics_only(tmp_path):
+    path = tmp_path / "private-skill-benchmark.csv"
+    pd.DataFrame([{
+        "case_id": "anon-001",
+        "consent_confirmed": "yes",
+        "resume_text": "Python and JavaScript developer",
+        "job_description": "Requirements: Python and SQL. Nice to have: AWS.",
+        "gold_resume_skills": "Python; JavaScript",
+        "gold_required_jd_skills": "Python; SQL",
+        "gold_preferred_jd_skills": "AWS",
+    }]).to_csv(path, index=False)
+
+    report = evaluate_benchmark(path)
+
+    assert report["benchmark_cases"] == 1
+    assert report["resume_skill_extraction"]["micro"]["f1"] == 1.0
+    assert report["required_job_skills"]["micro"]["f1"] == 1.0
+    assert report["preferred_job_skills"]["micro"]["f1"] == 1.0
+    assert "Python and JavaScript developer" not in str(report)
+
+
+def test_private_skill_benchmark_rejects_cases_without_consent(tmp_path):
+    path = tmp_path / "private-skill-benchmark.csv"
+    pd.DataFrame([{
+        "case_id": "anon-001",
+        "consent_confirmed": "no",
+        "resume_text": "",
+        "job_description": "",
+        "gold_resume_skills": "",
+        "gold_required_jd_skills": "",
+        "gold_preferred_jd_skills": "",
+    }]).to_csv(path, index=False)
+    with pytest.raises(ValueError, match="confirmed consent"):
+        evaluate_benchmark(path)

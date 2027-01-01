@@ -142,14 +142,14 @@ def run() -> None:
         st.error("The experimental classifiers could not analyze this resume.")
         return
 
-    st.subheader("Experimental model output")
-    st.warning(
-        "These classifiers were trained on synthetic template data. Their labels and "
-        "are experimental and should not guide hiring or career decisions."
-    )
-    role_col, experience_col = st.columns(2)
-    role_col.metric("Predicted job-role category", str(prediction["role"]))
-    experience_col.metric("Predicted experience category", str(prediction["experience"]))
+    with st.expander("Experimental model predictions", expanded=False):
+        st.warning(
+            "These classifiers were trained on synthetic template data. Their labels are "
+            "experimental and should not guide hiring or career decisions."
+        )
+        role_col, experience_col = st.columns(2)
+        role_col.metric("Predicted job-role category", str(prediction["role"]))
+        experience_col.metric("Predicted experience category", str(prediction["experience"]))
 
     analysis_result: dict[str, object] = {
         "predicted_role": prediction["role"],

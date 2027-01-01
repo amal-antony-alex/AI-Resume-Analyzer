@@ -7,6 +7,12 @@ def test_skill_extraction_handles_aliases_and_word_boundaries():
     ]
 
 
+def test_skill_extraction_handles_common_technology_variants_without_substring_hits():
+    assert extract_skills(
+        "Built React JS apps. Used PostgreSQL, SQLite3, and RESTful APIs. JavaScript only."
+    ) == ["JavaScript", "PostgreSQL", "React", "REST API", "SQLite"]
+
+
 def test_skill_gap_compares_resume_against_job_requirements():
     result = skill_gap_analysis(
         ["Python", "JS"],

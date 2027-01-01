@@ -4,6 +4,7 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
 .venv-goal/
 
 # Uploaded resumes contain personal information and must stay local
@@ -21,3 +22,7 @@ analysis_results.csv
 
 # Local banner image contains an outdated ATS-score claim
 /Images/GitHub Thumbnail.png
+
+# Consent-based pilot files must stay outside Git
+/data/private_validation/
+/data/skill_validation_private.csv

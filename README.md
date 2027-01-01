@@ -17,7 +17,7 @@ An educational Streamlit prototype that extracts text from a resume PDF, compare
 - Alias-aware resume skill extraction
 - Required and preferred job-description skill comparison
 - TF-IDF text-overlap indicator with an explanation
-- Experimental job-role and experience category predictions
+- Collapsed experimental job-role and experience category predictions
 - Explicit CSV download for the current analysis
 
 ## Setup
@@ -56,11 +56,17 @@ The current synthetic holdout yielded 100% accuracy for both labels, compared wi
 
 The serialized model files are trusted project artifacts loaded with joblib. Do not load model files from untrusted sources.
 
+## Validation before broader use
+
+The current test fixtures are synthetic regression cases only. No consented real-resume benchmark or candidate user study has been run. See the [skill-validation plan](docs/skill-validation-plan.md) and [candidate feedback pilot](docs/user-study-plan.md) before collecting examples. Private pilot files belong outside Git and are covered by local ignore rules.
+
 ## Privacy
 
 The app processes the uploaded PDF in memory and does not intentionally write the PDF, extracted resume text, or analysis result to local disk. Analysis results remain in the Streamlit session and can be downloaded explicitly. This prototype has no app-managed persistent storage or delete workflow. Transient session retention and any infrastructure logs are governed by the hosting provider. Before adding persistent storage, implement a documented retention period and deletion action. Do not upload a resume unless you are comfortable with the host's policies.
 
 Previously committed sample resumes were removed from the rewritten `main` history. Existing clones, forks, and cached copies can still retain the old commits and should treat those copies as private. Local sample PDFs in `Uploaded_Resumes/` are ignored by Git and are not included in this repository.
+
+See the [notice for existing clones](docs/history-rewrite-notice.md) before contributing from an older checkout.
 
 ## Development
 
@@ -71,6 +77,8 @@ The `.devcontainer` uses the same pinned requirements and keeps Streamlit's stan
 ![Streamlit demo preview](Images/Streamlit%20Demo%20Thumbnail.png)
 
 Additional architecture and project screenshots are in [`Images/`](Images/). The academic project report is in [`Project Report/`](Project%20Report/).
+
+See the [Streamlit Community Cloud review](docs/streamlit-community-cloud-review.md) for current hosting notes and unverified retention details.
 
 ## License and reuse
 
