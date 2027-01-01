@@ -23,7 +23,7 @@ Sources
 
 ## What remains unverified
 
-The public documentation reviewed here does not state a specific retention period for uploaded resume bytes, extracted text, session state, application logs, or backups. The Snowflake Privacy Notice describes retention based on ongoing business need and notes backup archives as a possible exception, but does not give a fixed duration for these app uploads.
+The app now has a clear action that resets the current input widgets and analysis in its Streamlit session. This is an app-level reset, not a provider-side deletion guarantee. The public documentation reviewed here does not state a specific retention period for uploaded resume bytes, extracted text, session state, application logs, or backups. The Snowflake Privacy Notice describes retention based on ongoing business need and notes backup archives as a possible exception, but does not give a fixed duration for these app uploads.
 
 The Terms' broad User Content definition and license make it important to clarify how visitor-uploaded PDFs are treated. The reviewed terms do not clearly explain whether transient resume uploads submitted to this app are covered by those provisions in this exact architecture. This review is not legal advice and does not resolve that question.
 

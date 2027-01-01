@@ -68,7 +68,7 @@ The current test fixtures are synthetic regression cases only. No consented real
 
 ## Privacy
 
-The app processes the uploaded PDF in memory and does not intentionally write the PDF, extracted resume text, or analysis result to local disk. Analysis results remain in the Streamlit session and can be downloaded explicitly. This prototype has no app-managed persistent storage or delete workflow. Transient session retention and any infrastructure logs are governed by the hosting provider. Before adding persistent storage, implement a documented retention period and deletion action. Do not upload a resume unless you are comfortable with the host's policies.
+The app processes the uploaded PDF in memory and does not intentionally write the PDF, extracted resume text, or analysis result to local disk. Analysis results can be downloaded explicitly. The Analyze page has a clear action that resets the current input widgets and analysis in the app session. This prototype has no app-managed persistent storage. Clearing the page does not promise removal from provider logs or backups. Do not upload a resume unless you are comfortable with the host's policies.
 
 If deployed on Streamlit Community Cloud, its current terms limit processing personal information to personal, non-commercial use and prohibit sensitive personal information. The terms also grant broad rights to User Content made available through Streamlit Services. It is unclear from the reviewed terms how these clauses apply to transient visitor-uploaded resumes in this app. Confirm the current terms and provider interpretation before any real-resume pilot. The app displays this caution before upload. See the [hosting and privacy review](docs/streamlit-community-cloud-review.md).
 

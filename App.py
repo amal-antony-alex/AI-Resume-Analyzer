@@ -92,10 +92,11 @@ def run() -> None:
         st.subheader("Privacy")
         st.write(
             "The app processes the uploaded PDF in memory and does not intentionally write "
-            "the PDF, extracted resume text, or analysis results to local disk. The hosting "
-            "provider may retain transient session data under its own operational policies. "
-            "This prototype has no app-managed persistent storage or delete workflow. Do not "
-            "upload a resume unless you are comfortable with the host’s policies."
+            "the PDF, extracted resume text, or analysis results to local disk. Use the clear "
+            "button on the Analyze page to reset the current resume, job description, and "
+            "analysis in this app session. That action does not establish deletion from "
+            "provider logs or backups. Do not upload a resume unless you are comfortable "
+            "with the host’s policies."
         )
         st.warning(
             "If hosted on Streamlit Community Cloud, its current terms limit personal-information "
@@ -109,10 +110,12 @@ def run() -> None:
         )
         return
 
+    input_generation = st.session_state.get("input_generation", 0)
     job_description = st.text_area(
         "Job description (optional)",
         height=200,
         placeholder="Paste a job description to compare its skills with the resume.",
+        key=f"job-description-{input_generation}",
     )
     st.info(
         "If this app is hosted on Streamlit Community Cloud, its current terms limit "
@@ -123,7 +126,15 @@ def run() -> None:
     upload = st.file_uploader(
         "Upload a text-based PDF resume (10 MB maximum)",
         type=["pdf"],
+        key=f"resume-upload-{input_generation}",
     )
+    if st.button(
+        "Clear current inputs and analysis",
+        disabled=upload is None and not job_description,
+    ):
+        st.session_state["input_generation"] = input_generation + 1
+        st.session_state.pop("analysis_result", None)
+        st.rerun()
     if upload is None:
         return
 
@@ -191,7 +202,6 @@ def run() -> None:
             preferred_skill_coverage=skill_result["preferred_coverage"],
         )
 
-    st.session_state["analysis_result"] = analysis_result
     csv_bytes = pd.DataFrame([analysis_result]).to_csv(index=False).encode("utf-8")
     st.download_button(
         "Download this analysis as CSV",
