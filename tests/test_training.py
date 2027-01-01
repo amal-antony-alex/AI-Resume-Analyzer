@@ -6,6 +6,9 @@ from training.evaluate_skill_benchmark import (
     evaluate_benchmark,
     score_requirement_classification,
 )
+from training.evaluate_synthetic_classifier_stress import (
+    evaluate_synthetic_classifier_stress,
+)
 from training.evaluate_synthetic_skill_cases import evaluate_synthetic_cases
 from training.generate_dataset import generate_dataset
 from training.train_models import _evaluate_target
@@ -29,6 +32,25 @@ def test_generated_dataset_is_reproducible_and_balanced():
         "Intermediate": 85,
         "Experienced": 85,
     }
+
+
+def test_synthetic_classifier_stress_reports_each_class_and_errors():
+    report = evaluate_synthetic_classifier_stress()
+
+    assert "Synthetic stress tests only" in report["evaluation_scope"]
+    experience = report["experience_unseen_template"]
+    assert experience["test_rows"] == 91
+    assert experience["classification_report"]["Experienced"]["support"] == 31
+    assert experience["classification_report"]["Experienced"]["recall"] == 0.0
+    assert experience["classification_report"]["Fresher"]["recall"] == pytest.approx(0.1923, abs=0.0001)
+    assert experience["classification_report"]["Intermediate"]["recall"] == 0.0
+    assert len(experience["confusion_matrix"]) == 3
+
+    role = report["job_role_without_role_name_sentence"]
+    assert role["test_rows"] == 51
+    assert role["classification_report"]["macro avg"]["precision"] == 1.0
+    assert role["classification_report"]["macro avg"]["recall"] == 1.0
+    assert len(role["confusion_matrix"]) == 5
 
 
 def test_holdout_evaluation_includes_report_confusion_and_baseline():
