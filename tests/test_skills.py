@@ -61,3 +61,17 @@ def test_required_and_preferred_mentions_in_one_sentence_are_separated():
     requirements = extract_job_requirements("Python is required and AWS is preferred.")
     assert requirements.required == ["Python"]
     assert requirements.preferred == ["AWS"]
+
+
+def test_explicitly_not_required_skills_are_not_reported_as_required():
+    requirements = extract_job_requirements(
+        "Python is not required. No requirement for AWS. Java is required."
+    )
+    assert requirements.required == ["Java"]
+    assert requirements.preferred == []
+
+
+def test_not_required_but_preferred_skill_is_reported_as_preferred():
+    requirements = extract_job_requirements("Python is not required but preferred.")
+    assert requirements.required == []
+    assert requirements.preferred == ["Python"]

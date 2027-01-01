@@ -115,11 +115,16 @@ def extract_skill_evidence(text: str) -> dict[str, str]:
 
 
 _PREFERRED_CONTEXT = re.compile(
-    r"\b(preferred|preferable|nice to have|bonus|a plus|desired|advantageous|optional|not required)\b",
+    r"\b(preferred|preferable|nice to have|bonus|a plus|desired|advantageous|optional)\b",
     re.IGNORECASE,
 )
 _REQUIRED_CONTEXT = re.compile(
     r"\b(required|requirements|must|essential|minimum|you need|you have)\b",
+    re.IGNORECASE,
+)
+_NOT_REQUIRED_CONTEXT = re.compile(
+    r"\b(?:not\s+(?:a\s+)?(?:required|requirement|mandatory|needed)|"
+    r"no\s+(?:requirement|need)\s+for)\b",
     re.IGNORECASE,
 )
 
@@ -148,6 +153,10 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
         for canonical, pattern in _SKILL_PATTERNS:
             matches = list(pattern.finditer(line))
             if not matches:
+                continue
+            if _NOT_REQUIRED_CONTEXT.search(line):
+                if line_has_preferred:
+                    preferred.add(canonical)
                 continue
             if line_has_required and not _PREFERRED_CONTEXT.search(line):
                 required.add(canonical)
