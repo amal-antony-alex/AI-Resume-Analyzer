@@ -6,7 +6,7 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 - PDF extraction has a 10 MB input limit, a 20-page limit, and a 10-second worker timeout. The parser security review documents that these controls do not provide an operating-system sandbox or memory quota.
 - Resume name parsing supports Unicode letters and normalizes decomposed text to NFC. Synthetic parser tests cover accented names.
-- Skill extraction has 31 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It also handles explicit skill groups joined by “or,” including comma-separated options with a final “or,” as one coverage requirement.
+- Skill extraction has 32 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It also handles explicit skill groups joined by “or,” including comma-separated options with a final “or,” as one coverage requirement. A regression case prevents `.py` source-file extensions from being counted as the Python alias.
 - The required/preferred parser has regression tests for negation phrases including “no need to know” and “not a strict requirement.” Slash-separated and nested alternatives remain outside the supported syntax.
 - The experience classifier is hidden from candidates because its held-out-template accuracy was 5.5%, below the 28.6% majority-class baseline. The role prediction remains opt-in and experimental. Its 100% synthetic stress score reflects the generated dataset’s disjoint skill vocabularies and is not a real-world estimate.
 - The source code has an MIT license. README notes that media, model artifacts, and project documents may have separate rights.

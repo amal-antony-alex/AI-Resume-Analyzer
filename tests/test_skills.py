@@ -17,6 +17,15 @@ def test_skill_aliases_do_not_report_contained_technology_names_separately():
     assert extract_skills("React JS, My SQL, and Node.js") == ["MySQL", "Node.js", "React"]
 
 
+def test_python_short_alias_does_not_match_source_file_extensions():
+    assert extract_skills("Created app.py and MAIN.PY, then shared the files.") == []
+    assert extract_skills("Py developer with a Python project") == ["Python"]
+
+
+def test_google_cloud_platform_alias_is_canonicalized():
+    assert extract_skills("Deployed a service on Google Cloud Platform") == ["Google Cloud"]
+
+
 def test_skill_gap_compares_resume_against_job_requirements():
     result = skill_gap_analysis(
         ["Python", "JS"],

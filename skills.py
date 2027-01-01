@@ -23,7 +23,7 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Flask": ("Flask",),
     "FastAPI": ("FastAPI",),
     "Git": ("Git",),
-    "Google Cloud": ("Google Cloud", "GCP"),
+    "Google Cloud": ("Google Cloud", "Google Cloud Platform", "GCP"),
     "HTML": ("HTML",),
     "Java": ("Java",),
     "JavaScript": ("JavaScript", "JS"),
@@ -94,6 +94,14 @@ def _find_skill_matches(text: str) -> list[tuple[str, re.Match[str]]]:
     accepted: list[tuple[str, re.Match[str]]] = []
     for canonical, pattern in _SKILL_PATTERNS:
         for match in pattern.finditer(text):
+            if (
+                canonical == "Python"
+                and match.group().casefold() == "py"
+                and match.start() > 0
+                and text[match.start() - 1] == "."
+            ):
+                # Avoid treating source-file extensions such as ``app.py`` as skills.
+                continue
             if any(
                 outer.start() <= match.start() and match.end() <= outer.end()
                 for _, outer in accepted

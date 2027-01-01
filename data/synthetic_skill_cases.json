@@ -458,5 +458,17 @@
       "Java"
     ],
     "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-032",
+    "resume_text": "Created app.py and deployed a service on Google Cloud Platform.",
+    "job_description": "Google Cloud Platform is preferred.",
+    "gold_resume_skills": [
+      "Google Cloud"
+    ],
+    "gold_required_jd_skills": [],
+    "gold_preferred_jd_skills": [
+      "Google Cloud"
+    ]
   }
 ]
