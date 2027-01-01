@@ -86,7 +86,8 @@ def render_skill_analysis(resume: ResumeData, job_description: str) -> dict[str,
         "Skill matches use a maintained phrase list. A missing item means the phrase was "
         "not detected in extracted resume text, not that you lack the skill. Job skills "
         "are treated as required unless the description clearly calls them preferred. "
-        "Explicit skill groups joined by ‘or’ are counted as one alternative requirement."
+        "Explicit skill groups joined by ‘or’, including comma-separated options with a "
+        "final ‘or’, count as one alternative requirement."
     )
     found_skills = list(
         dict.fromkeys(

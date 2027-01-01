@@ -444,5 +444,19 @@
       "Kotlin"
     ],
     "gold_preferred_jd_skills": []
+  },
+  {
+    "case_id": "synthetic-031",
+    "resume_text": "Maintained a small Java service.",
+    "job_description": "One of Python, JavaScript, or Java is required.",
+    "gold_resume_skills": [
+      "Java"
+    ],
+    "gold_required_jd_skills": [
+      "Python",
+      "JavaScript",
+      "Java"
+    ],
+    "gold_preferred_jd_skills": []
   }
 ]

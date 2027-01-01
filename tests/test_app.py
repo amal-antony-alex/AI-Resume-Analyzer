@@ -84,4 +84,4 @@ def test_skill_analysis_treats_explicit_or_pair_as_one_requirement():
         metric for metric in app.metric if metric.label == "Required skill coverage"
     )
     assert required_coverage.value == "100.0%"
-    assert any("counted as one alternative requirement" in item.value for item in app.caption)
+    assert any("count as one alternative requirement" in item.value for item in app.caption)

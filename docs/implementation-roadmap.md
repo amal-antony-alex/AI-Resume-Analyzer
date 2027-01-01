@@ -6,8 +6,8 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 - PDF extraction has a 10 MB input limit, a 20-page limit, and a 10-second worker timeout. The parser security review documents that these controls do not provide an operating-system sandbox or memory quota.
 - Resume name parsing supports Unicode letters and normalizes decomposed text to NFC. Synthetic parser tests cover accented names.
-- Skill extraction has 30 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It also handles explicit skill groups joined by “or” as one coverage requirement.
-- The required/preferred parser has regression tests for negation phrases including “no need to know” and “not a strict requirement.” More complex alternatives such as “one of Python, JavaScript, or Java” remain outside the supported syntax.
+- Skill extraction has 31 synthetic regression cases. The evaluator reports precision, recall, F1, and required/preferred confusion counts. It also handles explicit skill groups joined by “or,” including comma-separated options with a final “or,” as one coverage requirement.
+- The required/preferred parser has regression tests for negation phrases including “no need to know” and “not a strict requirement.” Slash-separated and nested alternatives remain outside the supported syntax.
 - The experience classifier is hidden from candidates because its held-out-template accuracy was 5.5%, below the 28.6% majority-class baseline. The role prediction remains opt-in and experimental. Its 100% synthetic stress score reflects the generated dataset’s disjoint skill vocabularies and is not a real-world estimate.
 - The source code has an MIT license. README notes that media, model artifacts, and project documents may have separate rights.
 - Streamlit hosting and privacy terms are reviewed in [the Community Cloud review](streamlit-community-cloud-review.md). Upload, session, log, and backup retention details for this app remain unverified.
@@ -27,4 +27,4 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 
 ## Current verification
 
-The current local checks pass with 51 tests, Ruff, compilation, `pip check`, and `git diff --check`. These checks do not replace GitHub Actions on the updated commits or real-data validation.
+The current local checks pass with 53 tests, Ruff, compilation, `pip check`, and `git diff --check`. These checks do not replace GitHub Actions on the updated commits or real-data validation.

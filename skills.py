@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Adobe XD": ("Adobe XD",),
@@ -114,25 +115,71 @@ def _split_requirement_clauses(sentence: str) -> list[str]:
     return clauses
 
 
-def _find_or_groups(text: str) -> list[list[str]]:
-    """Find adjacent skill pairs joined by an explicit ``or`` connector."""
+def _find_or_group_details(text: str) -> list[tuple[int, int, list[str]]]:
+    """Return spans and skill names for alternatives joined by ``or``."""
     matches = _find_skill_matches(text)
-    groups: list[list[str]] = []
-    current: list[str] = []
-    previous_end = -1
-    for canonical, match in matches:
-        separator = text[previous_end:match.start()] if previous_end >= 0 else ""
-        if current and re.fullmatch(r"[\s,]*or[\s,]*", separator, re.IGNORECASE):
-            if canonical not in current:
-                current.append(canonical)
+    if len(matches) < 2:
+        return []
+
+    connectors: list[str | None] = []
+    for (_, previous), (_, following) in pairwise(matches):
+        separator = text[previous.end():following.start()]
+        if re.fullmatch(r"\s*,\s*or\s*", separator, re.IGNORECASE):
+            connectors.append("comma_or")
+        elif re.fullmatch(r"\s*or\s*", separator, re.IGNORECASE):
+            connectors.append("or")
+        elif re.fullmatch(r"\s*,\s*", separator):
+            connectors.append("comma")
         else:
-            if len(current) > 1:
-                groups.append(current)
-            current = [canonical]
-        previous_end = match.end()
-    if len(current) > 1:
-        groups.append(current)
+            connectors.append(None)
+
+    ranges: list[tuple[int, int]] = []
+    for connector_index, connector in enumerate(connectors):
+        if connector not in {"or", "comma_or"}:
+            continue
+        start = connector_index
+        while start > 0 and connectors[start - 1] == "comma":
+            if start > 1 and connectors[start - 2] in {"or", "comma_or"}:
+                break
+            start -= 1
+        end = connector_index + 1
+
+        merged: list[tuple[int, int]] = []
+        for existing_start, existing_end in ranges:
+            if existing_end >= start and end >= existing_start:
+                start = min(start, existing_start)
+                end = max(end, existing_end)
+            else:
+                merged.append((existing_start, existing_end))
+        merged.append((start, end))
+        ranges = merged
+
+    groups: list[tuple[int, int, list[str]]] = []
+    for start, end in sorted(ranges):
+        group = list(dict.fromkeys(canonical for canonical, _ in matches[start : end + 1]))
+        if len(group) > 1:
+            groups.append((matches[start][1].start(), matches[end][1].end(), group))
     return groups
+
+
+def _find_or_groups(text: str) -> list[list[str]]:
+    """Find skill groups joined by ``or``, including comma-separated options."""
+    return [group for _, _, group in _find_or_group_details(text)]
+
+
+def _split_requirement_commas(sentence: str) -> list[str]:
+    """Split comma clauses while preserving commas inside explicit or-groups."""
+    group_spans = [
+        (start, end) for start, end, _ in _find_or_group_details(sentence)
+    ]
+    clauses: list[str] = []
+    start = 0
+    for index, character in enumerate(sentence):
+        if character == "," and not any(left <= index < right for left, right in group_spans):
+            clauses.append(sentence[start:index])
+            start = index + 1
+    clauses.append(sentence[start:])
+    return clauses
 
 
 def extract_skills(text: str) -> list[str]:
@@ -194,9 +241,13 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
     text = job_description or ""
 
     section_is_preferred = False
-    sentences = re.split(r"(?<=[.!?])\s+|[;,]|\n+", text, flags=re.IGNORECASE)
+    sentences = re.split(r"(?<=[.!?])\s+|;|\n+", text, flags=re.IGNORECASE)
     for sentence in sentences:
-        clauses = _split_requirement_clauses(sentence)
+        clauses = [
+            clause
+            for comma_clause in _split_requirement_commas(sentence)
+            for clause in _split_requirement_clauses(comma_clause)
+        ]
         for index, line in enumerate(clauses):
             line_has_preferred = bool(_PREFERRED_CONTEXT.search(line))
             line_has_required = bool(_REQUIRED_CONTEXT.search(line))

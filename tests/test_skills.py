@@ -82,6 +82,20 @@ def test_required_options_are_removed_from_overlapping_preferred_alternatives():
     assert requirements.preferred_alternatives == []
 
 
+def test_comma_list_with_final_or_is_one_alternative_group():
+    requirements = extract_job_requirements(
+        "One of Python, JavaScript, or Java is required."
+    )
+    assert requirements.required == []
+    assert requirements.required_alternatives == [["Java", "JavaScript", "Python"]]
+
+
+def test_comma_separated_following_skill_stays_independent_of_or_group():
+    requirements = extract_job_requirements("Python or JavaScript, SQL are required.")
+    assert requirements.required == ["SQL"]
+    assert requirements.required_alternatives == [["JavaScript", "Python"]]
+
+
 def test_empty_job_description_has_no_coverage_score():
     result = skill_gap_analysis(["Python"], "")
     assert result["required_skills"] == []

@@ -118,7 +118,7 @@ def test_requirement_classification_reports_wrong_and_missing_categories():
 def test_synthetic_skill_suite_reports_scope_and_aggregate_metrics():
     report = evaluate_synthetic_cases()
 
-    assert report["case_count"] == 30
+    assert report["case_count"] == 31
     assert "synthetic" in report["evaluation_scope"].casefold()
     assert report["resume_skill_extraction"]["micro"]["f1"] == 1.0
     assert report["required_job_skills"]["micro"]["f1"] == 1.0
