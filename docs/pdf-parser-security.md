@@ -11,7 +11,9 @@ Reviewed January 1, 2027. Recheck upstream advisories before public deployment b
 
 ## Remaining known risk
 
-Two advisories published in December 2026 report CPU denial-of-service conditions in `pdfminer.six` through `20260107`, the latest release available during this review. The advisory records do not list a patched version. The subprocess timeout reduces the duration of those CPU attacks, but it is a mitigation rather than an upstream fix. It does not eliminate memory-exhaustion risks or unknown parser vulnerabilities.
+Three December 2026 CVEs affect `pdfminer.six` through `20260107`, the latest release available during this review. Two describe CPU denial of service, including expensive ASCII85 regular-expression processing (`CVE-2026-152863`) and LZW decoding (`CVE-2026-152864`). `CVE-2026-148942` describes an infinite loop when resolving self-referencing indirect objects. The records and upstream project discussions reviewed here do not identify a released fixed version. The subprocess timeout limits how long these CPU or loop cases can run, but it is a mitigation rather than an upstream fix. It does not eliminate memory-exhaustion risks or unknown parser vulnerabilities.
+
+`CVE-2026-148941` describes path traversal when `ImageWriter` saves images using PDF-controlled image names. The current worker calls `pdfminer.high_level.extract_text` and does not use `ImageWriter` or image-export APIs, so this specific file-write path was not found in the current flow. Upstream pull request #1303 remains open and its discussion identifies additional path-safety details under review. Recheck the fix and exposure before adding image extraction or changing parser usage.
 
 Until upstream fixes the reported issues or the app uses a stronger sandbox with CPU and memory limits, treat PDF uploads as untrusted and avoid exposing the parser to a broad public audience. The file-size, page, and time limits are defense-in-depth controls. They do not establish that arbitrary PDFs are safe.
 
@@ -29,6 +31,10 @@ Reproduce the full dependency audit from the repository root with `python -m pip
 - [Maintainer advisory for insecure CMap deserialization](https://github.com/pdfminer/pdfminer.six/security/advisories/GHSA-f83h-ghpp-7wcc)
 - [CVE-2026-152863 advisory](https://github.com/advisories/GHSA-vm9j-rg47-hq76)
 - [CVE-2026-152864 advisory](https://github.com/advisories/GHSA-92fw-5x7q-93gm)
+- [CVE-2026-148942 record](https://nvd.nist.gov/vuln/detail/CVE-2026-148942)
+- [CVE-2026-148941 record](https://nvd.nist.gov/vuln/detail/CVE-2026-148941)
+- [Upstream image-name path traversal fix proposal](https://github.com/pdfminer/pdfminer.six/pull/1303)
+- [Upstream self-referencing indirect-object issue](https://github.com/pdfminer/pdfminer.six/issues/1345)
 - [Pillow ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
 - [Pillow 13.1.0 release issue and maintainer confirmation](https://github.com/python-pillow/Pillow/issues/10276)
 - [Python subprocess timeout behavior](https://docs.python.org/3/library/subprocess.html#subprocess.run)
