@@ -1,4 +1,4 @@
-# Agensi skill package
+# A.I.M.S. Agensi skill package
 
 This folder is the self-contained source and upload area for the Agensi skill.
 
@@ -8,12 +8,12 @@ This folder is the self-contained source and upload area for the Agensi skill.
 - `requirements.txt` contains the runtime dependency pins.
 - `LICENSE` is included in the skill archive.
 - `build_package.py` regenerates the standalone script from the shared analyzer modules and creates the ZIP.
-- `dist/ai-resume-analyzer.zip` is the ready-to-upload package.
+- `dist/aims-skill.zip` is the ready-to-upload package.
 
 Build or refresh the package from the repository root with:
 
 ```powershell
-python agensi/build_package.py agensi/dist/ai-resume-analyzer.zip
+python agensi/build_package.py agensi/dist/aims-skill.zip
 ```
 
 The app and skill share the analyzer implementation maintained in the repository root. The builder compiles those modules into the standalone script so the uploaded skill does not depend on the rest of this repository.

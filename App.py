@@ -1,4 +1,4 @@
-"""Streamlit interface for the educational AI Resume Analyzer prototype."""
+"""Streamlit interface for A.I.M.S., the ATS Intelligence & Matching Suite."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from skills import skill_gap_analysis
 APP_DIR = Path(__file__).resolve().parent
 MAX_UPLOAD_BYTES = MAX_PDF_BYTES
 
-st.set_page_config(page_title="AI Resume Analyzer", layout="wide")
+st.set_page_config(page_title="A.I.M.S. — ATS Intelligence & Matching Suite", layout="wide")
 
 
 @st.cache_resource
@@ -139,7 +139,8 @@ def render_skill_analysis(resume: ResumeData, job_description: str) -> dict[str,
 
 
 def run() -> None:
-    st.title("AI Resume Analyzer")
+    st.title("A.I.M.S.")
+    st.subheader("ATS Intelligence & Matching Suite")
     st.caption("An educational prototype for exploring resume text and job-description skills.")
     page = st.sidebar.selectbox("Menu", ["Analyze", "About and privacy"])
 

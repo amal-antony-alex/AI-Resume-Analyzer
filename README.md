@@ -1,4 +1,4 @@
-# AI Resume Analyzer
+# A.I.M.S. — ATS Intelligence & Matching Suite
 
 An educational Streamlit prototype that extracts text from a resume PDF, compares detected skills with a pasted job description, and offers an experimental job-role classifier trained on synthetic examples.
 

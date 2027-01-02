@@ -1,4 +1,4 @@
-"""WSGI entry point for the Vercel-compatible resume analyzer."""
+"""WSGI entry point for A.I.M.S. — ATS Intelligence & Matching Suite."""
 
 import base64
 import binascii
@@ -80,5 +80,5 @@ if __name__ == "__main__":
     from wsgiref.simple_server import make_server
 
     with make_server("127.0.0.1", 3000, app) as server:
-        print("Resume Analyzer at http://127.0.0.1:3000", flush=True)
+        print("A.I.M.S. at http://127.0.0.1:3000", flush=True)
         server.serve_forever()

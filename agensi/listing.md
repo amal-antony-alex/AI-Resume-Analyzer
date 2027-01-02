@@ -1,4 +1,4 @@
-# AI Resume Analyzer
+# A.I.M.S. — ATS Intelligence & Matching Suite
 
 Compare your text-based resume PDF with a job description. See which required and preferred skills appear in your resume, which were missed, and which requirements accept more than one technology. The tool also reports a wording-overlap indicator.
 

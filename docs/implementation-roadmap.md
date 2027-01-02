@@ -13,7 +13,7 @@ This roadmap consolidates the project improvements and release gates. Synthetic 
 - The source code has an MIT license. README notes that media, model artifacts, and project documents may have separate rights.
 - Streamlit hosting and privacy terms are reviewed in [the Community Cloud review](streamlit-community-cloud-review.md). Upload, session, log, and backup retention details for this app remain unverified.
 - The repository has a copy-ready [notice for existing clones](history-rewrite-notice.md) after the resume-history rewrite.
-- Published commit `ce8bd49` passed [GitHub Actions](https://github.com/amal-antony-alex/AI-Resume-Analyzer/actions/runs/53153497513) on Python 3.11 and 3.13, including the parser-worker environment allowlist.
+- Published commit `ce8bd49` passed [GitHub Actions](https://github.com/amal-antony-alex/A.I.M.S/actions/runs/53153497513) on Python 3.11 and 3.13, including the parser-worker environment allowlist.
 
 ## Next work in order
 

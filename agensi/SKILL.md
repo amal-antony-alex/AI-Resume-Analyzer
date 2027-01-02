@@ -1,11 +1,11 @@
 ---
-name: ai-resume-analyzer
+name: aims-ats-intelligence-matching-suite
 description: Compare a local text-based resume PDF with a job description and explain detected skills, gaps, and wording overlap for candidate self-review.
 summary: Compare a resume against a job description with separate required and preferred skill coverage.
 version: 1.0.0
 ---
 
-# AI Resume Analyzer
+# A.I.M.S. — ATS Intelligence & Matching Suite
 
 Ask for a local resume PDF and job-description text. If the user requests a job search, use an available authorized job-search tool with the requested role and location. Share any tool price before requesting approval. Send only search criteria to the provider. Save the selected job description as UTF-8 text and retain its listing link for attribution.
 
