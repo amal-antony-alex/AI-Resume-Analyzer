@@ -23,6 +23,19 @@ An educational Streamlit prototype that extracts text from a resume PDF, compare
 
 ## Setup
 
+### Vercel-compatible web app
+
+From the repository root, install the Python dependencies and start the local server.
+
+```powershell
+python -m pip install -r requirements.txt
+python web_app.py
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The local server uses the same WSGI entry point declared in `pyproject.toml` for Vercel. The web app accepts text-based PDFs up to 3 MiB to keep encoded requests within the default function request limit. Use Python 3.13 and install the dependencies listed in `pyproject.toml` in your virtual environment if your environment manages project packages separately.
+
+### Streamlit prototype
+
 Use Python 3.11. The pinned dependencies are in `requirements.txt`.
 
 ```powershell

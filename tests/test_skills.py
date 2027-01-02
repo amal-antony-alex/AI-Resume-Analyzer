@@ -151,6 +151,21 @@ def test_preferred_section_applies_to_following_lines():
     assert requirements.preferred == ["AWS", "Kubernetes"]
 
 
+def test_inline_preference_does_not_change_markdown_section():
+    requirements = extract_job_requirements(
+        "## Required skills\n"
+        "- Relational database familiarity, preferably PostgreSQL.\n"
+        "- React and/or Nest.js experience.\n"
+        "## Nice-to-have qualifications\n"
+        "- AWS and Terraform.\n"
+        "## Other qualifications\n"
+        "- Python."
+    )
+    assert requirements.required == ["Python"]
+    assert requirements.required_alternatives == [["NestJS", "React"]]
+    assert requirements.preferred == ["AWS", "PostgreSQL", "Terraform"]
+
+
 def test_required_and_preferred_mentions_in_one_sentence_are_separated():
     requirements = extract_job_requirements("Python is required and AWS is preferred.")
     assert requirements.required == ["Python"]

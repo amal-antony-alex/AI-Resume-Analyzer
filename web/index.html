@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0A0A">
+  <title>AI Resume Analyzer</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">RA<span>+</span></div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> CAREER TOOLKIT</p>
+        <h1>Resume<span> Analyzer</span></h1>
+        <p class="intro">See how your experience lines up with the role you want.</p>
+      </div>
+      <div class="private-pill"><span aria-hidden="true">●</span> Private by design</div>
+    </header>
+
+    <div class="workspace">
+      <form class="panel analyzer-form">
+        <div class="panel-heading">
+          <div class="step-mark">01</div>
+          <div>
+            <p class="eyebrow">YOUR MATERIALS</p>
+            <h2>Set up your comparison</h2>
+          </div>
+        </div>
+
+        <label for="resume">Resume PDF <span class="required">Required</span></label>
+        <label class="upload-card" for="resume">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <span class="upload-copy"><strong>Choose your resume</strong><small>PDF with selectable text · up to 3 MiB</small></span>
+          <span class="browse-label">Browse files</span>
+          <input id="resume" type="file" accept=".pdf,application/pdf" required>
+        </label>
+
+        <label for="description">Job description <span class="optional">Optional</span></label>
+        <textarea id="description" rows="7" maxlength="30000" placeholder="Paste the job description here to reveal required and preferred skill matches…"></textarea>
+        <div class="field-foot"><span>Keep the full posting for the clearest comparison.</span><span id="char-count">0 / 30,000</span></div>
+
+        <div class="actions">
+          <button type="submit"><span>Analyze resume</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+          <button type="reset" class="secondary">Clear</button>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="side-note">
+        <div class="side-glow" aria-hidden="true"></div>
+        <p class="eyebrow">A CLEARER NEXT STEP</p>
+        <h2>Make the match visible.</h2>
+        <p>Surface skills mentioned in your resume, compare them with the posting, and spot areas worth reviewing.</p>
+        <div class="note-divider"></div>
+        <div class="privacy-line"><span class="privacy-icon" aria-hidden="true">◈</span><span><strong>Your file stays yours.</strong><br>It’s processed for this analysis and isn’t saved by the app.</span></div>
+      </aside>
+    </div>
+
+    <section id="results" class="panel results-panel" aria-labelledby="results-title" hidden>
+      <div class="panel-heading">
+        <div class="step-mark rose">02</div>
+        <div>
+          <p class="eyebrow">YOUR BREAKDOWN</p>
+          <h2 id="results-title">Analysis</h2>
+        </div>
+      </div>
+      <div id="details" class="results-grid"></div>
+      <p class="note">Coverage reflects detected mentions from the supported vocabulary. Review the original posting and your resume before editing.</p>
+    </section>
+
+    <footer><span>AI RESUME ANALYZER</span><span>Designed for thoughtful applications <i></i></span></footer>
+  </main>
+</body>
+</html>

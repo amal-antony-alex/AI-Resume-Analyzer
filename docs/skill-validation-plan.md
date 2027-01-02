@@ -10,6 +10,26 @@ The requirement model represents directly joined skill groups and comma-separate
 
 ## Pilot data and consent
 
+### Open PDF and posting pilot
+
+The packaged command processed the [public edunham resume PDF](https://github.com/edunham/resume/blob/master/resume.pdf) with three listings from the [CC BY 4.0 Hiring-Bias dataset by Bogdan Szabo (re:cinq), 2026](https://github.com/re-cinq/hiring-bias/tree/main/data/jds). This is a single-PDF integration check and a three-posting manual review. The PDF and listings stay outside the package and Git.
+
+- Junior fullstack. The parser correctly identifies TypeScript and REST API as required, React or NestJS as one required choice, and PostgreSQL, AWS, Terraform, Kubernetes, and Machine Learning as preferred within the supported vocabulary. The review exposed a clause leaking preference to later bullets, missing technical aliases, and missing support for explicit `and/or` alternatives.
+- Junior Java. Java is detected. The generic alternative “another object-oriented programming language” needs manual review, so the displayed coverage only describes the named vocabulary.
+- Senior fullstack. The parser identifies the named cloud and container alternatives and the added MongoDB, Jest, Vitest, and Playwright aliases. The model still treats the named stack and other unqualified mentions as required by default, including skills that may be illustrative or secondary. Review qualification language before acting on coverage.
+
+The PDF produced selectable text and 13 recognized technologies. The pilot establishes end-to-end execution for this document. It leaves field-level accuracy, other layouts, scanned PDFs, and candidate usefulness open.
+
+### Public resume text holdout
+
+The [dotin annotated resume dataset](https://github.com/dotin-inc/resume-dataset-NER-annotations) publishes a CC0 holdout with 50 resume texts and substituted names and emails. The evaluator uses the publisher's skill and tool annotations and removes labeled names and emails before extraction. Keep the ZIP under the ignored `data/private_validation/` directory.
+
+```powershell
+python -m training.evaluate_public_resume_holdout data/private_validation/dotin.zip
+```
+
+The evaluated archive has SHA-256 `afa87cecf256ef8d4323444f3161364ea602893f6acd74a47285feda6b305890`. Of 1,040 annotated skill and tool spans, 76 mapped exactly to existing aliases. Fourteen documents had at least one mapped label. Micro precision was 74.6%, recall was 100.0%, and F1 was 85.5% against those mapped labels across the 50 documents. Precision may count unannotated mentions as errors, and recall covers only mapped labels. This run evaluates resume text extraction of known skills. PDF layout, required versus preferred job-description labels, and candidate usefulness need separate evidence.
+
 Start with a small qualitative pilot of roughly 20–30 resume/job-description pairs. This size is useful for finding common failures and is not a statistically representative performance estimate.
 
 - Use resumes supplied by their owners with explicit permission for this project’s analysis and anonymized aggregate reporting.

@@ -27,13 +27,17 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "HTML": ("HTML",),
     "Java": ("Java",),
     "JavaScript": ("JavaScript", "JS"),
+    "Jest": ("Jest", "Jest.js"),
     "Kotlin": ("Kotlin",),
     "Kubernetes": ("Kubernetes", "K8s"),
     "Machine Learning": ("Machine Learning", "ML"),
+    "MongoDB": ("MongoDB", "Mongo DB"),
     "MySQL": ("MySQL", "My SQL"),
+    "NestJS": ("NestJS", "Nest.js"),
     "Node.js": ("Node.js", "Node JS", "NodeJS"),
     "NumPy": ("NumPy", "Numerical Python"),
     "Pandas": ("Pandas",),
+    "Playwright": ("Playwright",),
     "PostgreSQL": ("PostgreSQL", "Postgres", "Postgre SQL"),
     "Python": ("Python", "Py"),
     "React": ("React", "React.js", "ReactJS", "React JS"),
@@ -43,11 +47,13 @@ SKILL_ALIASES: dict[str, tuple[str, ...]] = {
     "Swift": ("Swift",),
     "SQLite": ("SQLite", "SQLite3"),
     "TensorFlow": ("TensorFlow",),
+    "Terraform": ("Terraform",),
     "TypeScript": ("TypeScript", "TS"),
     "UI design": ("UI design", "User interface design"),
     "UX design": ("UX design", "User experience design"),
     "User research": ("User research",),
     "Usability testing": ("Usability testing",),
+    "Vitest": ("Vitest",),
     "Wireframing": ("Wireframing",),
 }
 
@@ -113,7 +119,7 @@ def _find_skill_matches(text: str) -> list[tuple[str, re.Match[str]]]:
 
 def _split_requirement_clauses(sentence: str) -> list[str]:
     """Split contrasting skill clauses while retaining trailing preference cues."""
-    parts = re.split(r"\b(and|but|while|whereas)\b", sentence, flags=re.IGNORECASE)
+    parts = re.split(r"\b(and(?!\s*/\s*or\b)|but|while|whereas)\b", sentence, flags=re.IGNORECASE)
     clauses = [parts[0]]
     for connector, following in zip(parts[1::2], parts[2::2]):
         if connector.casefold() == "but" and not _find_skill_matches(following):
@@ -134,7 +140,7 @@ def _find_or_group_details(text: str) -> list[tuple[int, int, list[str]]]:
         separator = text[previous.end():following.start()]
         if re.fullmatch(r"\s*,\s*or\s*", separator, re.IGNORECASE):
             connectors.append("comma_or")
-        elif re.fullmatch(r"\s*or\s*", separator, re.IGNORECASE):
+        elif re.fullmatch(r"\s*(?:and\s*/\s*)?or\s*", separator, re.IGNORECASE):
             connectors.append("or")
         elif re.fullmatch(r"\s*,\s*", separator):
             connectors.append("comma")
@@ -214,7 +220,7 @@ def extract_skill_evidence(text: str) -> dict[str, str]:
 
 
 _PREFERRED_CONTEXT = re.compile(
-    r"\b(preferred|preferable|nice(?:\s*-\s*|\s+)to(?:\s*-\s*|\s+)have|"
+    r"\b(preferred|preferable|preferably|nice(?:\s*-\s*|\s+)to(?:\s*-\s*|\s+)have|"
     r"bonus|a plus|desired|desirable|advantageous|advantage|helpful|beneficial|"
     r"useful|would\s+help|optional)\b",
     re.IGNORECASE,
@@ -255,6 +261,14 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
     section_is_preferred = False
     sentences = re.split(r"(?<=[.!?])\s+|;|\n+", text, flags=re.IGNORECASE)
     for sentence in sentences:
+        if re.match(r"^\s*#{1,6}\s+", sentence):
+            section_is_preferred = bool(_PREFERRED_CONTEXT.search(sentence))
+            continue
+        heading = sentence.strip()
+        if _PREFERRED_CONTEXT.match(heading):
+            section_is_preferred = True
+        elif _REQUIRED_CONTEXT.match(heading):
+            section_is_preferred = False
         clauses = [
             clause
             for comma_clause in _split_requirement_commas(sentence)
@@ -274,13 +288,6 @@ def extract_job_requirements(job_description: str) -> SkillRequirements:
                         line_not_required |= following_not_required
                         line_has_required |= following_required
                         break
-
-            if line_not_required and line_has_preferred:
-                section_is_preferred = True
-            elif line_has_required:
-                section_is_preferred = False
-            elif line_has_preferred:
-                section_is_preferred = True
 
             alternative_groups = _find_or_groups(line)
             alternative_members = {skill for group in alternative_groups for skill in group}

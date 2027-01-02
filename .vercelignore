@@ -1,0 +1,10 @@
+.venv*/
+.streamlit/
+Uploaded_Resumes/
+data/private_validation/
+*.pdf
+*.docx
+*.pkl
+tests/
+models/
+__pycache__/
