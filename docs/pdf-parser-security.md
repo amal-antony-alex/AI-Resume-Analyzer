@@ -20,9 +20,9 @@ Until upstream fixes the reported issues or the app uses a stronger sandbox with
 
 ## Dependency audit
 
-On January 1, 2027, `pip-audit` checked the pinned runtime and development requirements, including their resolved dependencies. It reported one advisory, `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`), for Pillow 13.0.0. The affected operation is integer divide or modulo in `PIL.ImageMath` on a crafted mode-I image. The advisory lists no released fixed version at audit time.
+On January 1, 2027, `pip-audit` checked the pinned runtime and development requirements, including their resolved dependencies. It reported one advisory, `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`), for Pillow 13.0.0. The affected operation is integer divide or modulo in `PIL.ImageMath` on a crafted mode-I image. Pillow is no longer included in the current runtime or development requirement files because the interface that used it has been retired. Rerun the audit against the current dependency set before public deployment.
 
-The app accepts PDF uploads and the inspected app and Streamlit sources contain no `ImageMath` call. That limits the relevance of this specific trigger to the current flow. It does not clear the dependency advisory or establish that all indirect use is impossible. The Pillow maintainer says the merged fix is intended for the scheduled 13.1.0 release on January 2, 2027. Confirm the release and rerun the full audit before treating this finding as resolved.
+The app accepts PDF uploads and the inspected parser and WSGI sources contain no `ImageMath` call. That limits the relevance of this specific trigger to the current flow. It does not clear the dependency advisory or establish that all indirect use is impossible. The Pillow maintainer says the merged fix is intended for the scheduled 13.1.0 release on January 2, 2027. Confirm the release and rerun the full audit before treating this finding as resolved.
 
 Reproduce the full dependency audit from the repository root with `python -m pip_audit -r requirements.txt -r requirements-dev.txt --progress-spinner off`.
 

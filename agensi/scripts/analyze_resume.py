@@ -619,7 +619,7 @@ def pdf_worker_main() -> int:
 
 
 # From resume_analysis.py
-"""Analysis and model-loading functions used by the Streamlit interface."""
+"""Shared skill comparison and experimental model evaluation helpers."""
 
 
 

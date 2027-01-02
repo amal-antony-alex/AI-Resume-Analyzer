@@ -3,6 +3,7 @@
 import base64
 import binascii
 import json
+import os
 from io import BytesIO
 from pathlib import Path
 
@@ -79,6 +80,7 @@ def app(environ, start_response):
 if __name__ == "__main__":
     from wsgiref.simple_server import make_server
 
-    with make_server("127.0.0.1", 3000, app) as server:
-        print("A.I.M.S. at http://127.0.0.1:3000", flush=True)
+    port = int(os.environ.get("AIMS_PORT", "3000"))
+    with make_server("127.0.0.1", port, app) as server:
+        print(f"A.I.M.S. at http://127.0.0.1:{port}", flush=True)
         server.serve_forever()

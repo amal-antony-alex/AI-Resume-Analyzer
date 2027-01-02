@@ -1,9 +1,5 @@
-streamlit==1.69.0
-pandas==2.2.3
+joblib==1.4.2
 numpy==2.2.1
 scikit-learn==1.6.1
 scipy==1.15.2
-joblib==1.4.2
-plotly==6.0.0
 pdfminer.six==20260107
-pillow==13.0.0

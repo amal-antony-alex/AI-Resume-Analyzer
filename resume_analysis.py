@@ -1,4 +1,4 @@
-"""Analysis and model-loading functions used by the Streamlit interface."""
+"""Shared skill comparison and experimental model evaluation helpers."""
 
 from __future__ import annotations
 

@@ -7,7 +7,7 @@ Learn whether early-career software applicants understand the skill comparison a
 ## Participants and materials
 
 - Recruit a small volunteer group of early-career software applicants. Do not contact anyone without the project owner's authorization.
-- If sessions use Streamlit Community Cloud, recruit adults aged 18 or older. The current provider terms also limit personal-information processing to personal, non-commercial use and prohibit sensitive personal information. Do not collect or upload resumes containing sensitive personal information to Community Cloud. Confirm that the planned study fits the current terms before using a hosted app. A local session avoids Community Cloud terms but still requires consent and careful data handling.
+- Before any hosted session, review the selected provider's current access, privacy, and data-processing terms. Do not upload sensitive personal information unless the hosting arrangement has been reviewed and explicitly supports the study. Local sessions still require consent and careful data handling.
 - Let each participant choose a resume they own and a job description they are allowed to share, or offer synthetic examples.
 - Explain that predictions are experimental and the overlap value is wording similarity.
 - Ask separately before recording audio, video, screenshots, or any identifying information. A session can be run without recording.

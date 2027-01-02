@@ -1,116 +1,69 @@
 # A.I.M.S. — ATS Intelligence & Matching Suite
 
-An educational Streamlit prototype that extracts text from a resume PDF, compares detected skills with a pasted job description, and offers an experimental job-role classifier trained on synthetic examples.
+A.I.M.S. is a Python web app for candidate self-review. It extracts text from a resume PDF, detects supported skills, compares them with a pasted job description, and reports required and preferred skill coverage plus a wording-overlap indicator.
 
-## Current status and limitations
+## What it does
 
-- The classifiers were trained on 255 generated template examples. Their reported holdout metrics describe only that synthetic dataset and do not establish real-resume performance.
-- The TF-IDF value is a text-overlap indicator. It is not an ATS, qualification, hiring, or job-fit score.
-- Skill comparison uses the vocabulary in `skills.py`. A skill marked not found may be present in different wording or omitted by PDF text extraction.
-- Explicit skill groups joined by “or,” including comma-separated options with a final “or,” count as one requirement choice. Slash-separated or nested alternatives still need manual review.
-- Scanned/image-only PDFs are unsupported. The parser examines up to 20 pages, accepts PDFs up to 10 MB, and stops extraction after 10 seconds.
-- This project is a portfolio and learning prototype, not a hiring or career decision tool.
+- Parses text-based resume PDFs up to 3 MiB and 20 pages
+- Detects skills using a maintained phrase and alias vocabulary
+- Separates required, preferred, and explicit alternative skill groups
+- Reports coverage and TF-IDF wording overlap
+- Keeps resume identity fields and extracted text out of the JSON response
 
-## Features
+This is an educational tool. Missing a phrase does not mean a candidate lacks a skill. Wording overlap is not an ATS, qualification, hiring, or job-fit score. Scanned/image-only PDFs are unsupported.
 
-- In-memory text extraction from PDF resumes
-- Conservative name and email extraction
-- Alias-aware resume skill extraction
-- Required and preferred job-description skill comparison
-- TF-IDF text-overlap indicator with an explanation
-- Opt-in experimental job-role category prediction
-- CSV export for detected skills and job-description comparison, excluding classifier predictions
+## Run locally
 
-## Setup
-
-### Vercel-compatible web app
-
-From the repository root, install the Python dependencies and start the local server.
+Use Python 3.13. From the repository root, install the pinned runtime dependencies and start the WSGI server.
 
 ```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python web_app.py
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The local server uses the same WSGI entry point declared in `pyproject.toml` for Vercel. The web app accepts text-based PDFs up to 3 MiB to keep encoded requests within the default function request limit. Use Python 3.13 and install the dependencies listed in `pyproject.toml` in your virtual environment if your environment manages project packages separately.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The app uses the same `web_app:app` WSGI entrypoint configured for Vercel. If port 3000 is occupied, stop the process using it or launch the app with a different local port using the `AIMS_PORT` environment variable.
 
-### Streamlit prototype
+## Deploy on Vercel
 
-Use Python 3.11. The pinned dependencies are in `requirements.txt`.
+Import the `amal-antony-alex/A.I.M.S` repository into Vercel and deploy from the repository root. `pyproject.toml` declares the Python runtime, pinned dependencies, and WSGI entrypoint. The app does not require environment variables or a database for its current features.
+
+Local WSGI mode is useful for development. A Vercel deployment still needs to be created and checked in the Vercel project dashboard before sharing a production URL.
+
+## Check the project
+
+Install development tools and run the tests and lint checks.
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
-streamlit run App.py
+python -m pytest -q
+python -m ruff check resume_parser.py resume_parser_worker.py resume_analysis.py skills.py training tests agensi\build_package.py web_app.py analyze_resume.py
 ```
 
-Regenerate the synthetic dataset and models from the repository root:
+The synthetic regression suite checks parsing and skill comparisons. The public text holdout is documented in [the skill validation plan](docs/skill-validation-plan.md). Synthetic and public-text results do not establish accuracy on real PDFs, job-description labels, or candidate usefulness.
+
+## Data, validation, and security
+
+The hosted browser sends the selected PDF and job-description text to the Python function for analysis. The app code does not intentionally save these inputs or include them in its response. Platform logs, operational retention, and backup behavior are outside the app code and have not been verified. Avoid sending real resumes until the deployment settings and provider terms have been reviewed for the intended use.
+
+The parser caps input size, page count, extracted text, and worker runtime. These controls are not an operating-system sandbox or a memory quota. See the [PDF parser security review](docs/pdf-parser-security.md) and [implementation roadmap](docs/implementation-roadmap.md) for known risks and remaining release gates.
+
+Private pilot files belong outside Git. The repository ignores `Uploaded_Resumes/` and `data/private_validation/`. Previously committed sample resumes were removed from the rewritten history, but old clones and forks may retain the earlier commits. See the [notice for existing clones](docs/history-rewrite-notice.md).
+
+## Agensi skill package
+
+The standalone skill source and upload ZIP are in [`agensi/`](agensi/README.md). Rebuild the archive after changing the shared parser or skill vocabulary.
 
 ```powershell
-python training/generate_dataset.py
-python training/train_models.py
+python agensi/build_package.py agensi/dist/aims-skill.zip
 ```
 
-Run the tests and lint check:
+## Project files
 
-```powershell
-python -m pytest
-python -m ruff check App.py resume_parser.py resume_parser_worker.py resume_analysis.py skills.py training tests
-```
+The synthetic classifier and training scripts remain as research artifacts. They are not called by the Vercel web app. The MIT license covers the project source code. Check separate rights for model artifacts, media, and project documents.
 
-Run the hand-authored synthetic skill-analysis suite and print aggregate metrics:
-
-```powershell
-python -m training.evaluate_synthetic_skill_cases
-```
-
-## Data and model provenance
-
-`data/resume_dataset.csv` contains synthetic template records generated by `training/generate_dataset.py` with a fixed random seed. The generator creates five job-role classes and three experience classes with 17 examples in each role/experience combination. It does not use real candidate resumes or an external resume dataset. The data is suitable for demonstrating the pipeline only.
-
-`training/train_models.py` uses stratified random holdout evaluation and writes `models/evaluation.json`, including per-class precision, recall, F1, support, confusion matrices, and majority-class baseline accuracy. Because there are no real-resume sources or person identifiers in the synthetic dataset, these metrics are not a benchmark of real-world performance and cannot establish generalization.
-
-The random synthetic holdout yields 100% accuracy for both labels, compared with majority-class baselines of 19.6% for job role and 33.3% for experience. Stress evaluations in the same report expose generator shortcuts. When one generated wording template per experience class is held out, experience accuracy drops to about 5.5%, below the 28.6% majority-class baseline. The role stress evaluation removes the first sentence, which names the target role, and still scores 100% because each synthetic role has its own skill vocabulary. These results show that the models learn properties of this generator. They are not evidence of performance on real resumes.
-
-The job-role classifier runs only when the user opts in through the checkbox. It remains experimental, does not select learning resources, and is excluded from the CSV export because its synthetic evaluation does not establish performance on representative real resumes. The experience-level classifier is retained in the evaluation artifacts for research, but is not shown in the app because it performs poorly when generated wording templates are held out.
-
-The serialized model files are trusted project artifacts loaded with joblib. Do not load model files from untrusted sources.
-
-## Validation before broader use
-
-The current test fixtures are synthetic regression cases only. No consented real-resume benchmark or candidate user study has been run. See the [skill-validation plan](docs/skill-validation-plan.md) and [candidate feedback pilot](docs/user-study-plan.md) before collecting examples. Private pilot files belong outside Git and are covered by local ignore rules.
-
-## Privacy
-
-The app processes the uploaded PDF in memory and does not intentionally write the PDF, extracted resume text, or analysis result to local disk. Analysis results can be downloaded explicitly. The Analyze page has a clear action that resets the current input widgets and analysis in the app session. This prototype has no app-managed persistent storage. Clearing the page does not promise removal from provider logs or backups. Do not upload a resume unless you are comfortable with the host's policies.
-
-If deployed on Streamlit Community Cloud, its current terms limit processing personal information to personal, non-commercial use and prohibit sensitive personal information. The terms also grant broad rights to User Content made available through Streamlit Services. It is unclear from the reviewed terms how these clauses apply to transient visitor-uploaded resumes in this app. Confirm the current terms and provider interpretation before any real-resume pilot. The app displays this caution before upload. See the [hosting and privacy review](docs/streamlit-community-cloud-review.md).
-
-Previously committed sample resumes were removed from the rewritten `main` history. Existing clones, forks, and cached copies can still retain the old commits and should treat those copies as private. Local sample PDFs in `Uploaded_Resumes/` are ignored by Git and are not included in this repository.
-
-See the [notice for existing clones](docs/history-rewrite-notice.md) before contributing from an older checkout.
-
-## Development
-
-The `.devcontainer` uses the same pinned requirements and keeps Streamlit's standard CORS and XSRF protections enabled. Automated checks run through GitHub Actions on Python 3.11 and 3.13.
-
-See the [PDF parser security review](docs/pdf-parser-security.md) for the dependency update, extraction timeout, and residual upstream denial-of-service advisories.
-
-## Project media
-
-![Streamlit demo preview](Images/Streamlit%20Demo%20Thumbnail.png)
-
-Additional architecture and project screenshots are in [`Images/`](Images/). The academic project report is in [`Project Report/`](Project%20Report/).
-
-See the [Streamlit Community Cloud review](docs/streamlit-community-cloud-review.md) for current hosting notes and unverified retention details.
-
-See the [implementation roadmap](docs/implementation-roadmap.md) for completed work, deferred studies, and the remaining release gates.
-
-## License and reuse
-
-The project source code is licensed under the [MIT License](LICENSE). Check the rights and terms for media, model artifacts, and project documents before reusing or redistributing those materials.
+See the [candidate feedback pilot](docs/user-study-plan.md) for the deferred usability study plan.
 
 ## Author
 
